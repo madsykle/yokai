@@ -26,7 +26,6 @@ import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import android.widget.ImageView
 import android.widget.TextView
-import androidx.annotation.ColorInt
 import androidx.annotation.FloatRange
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.view.ActionMode
@@ -42,7 +41,6 @@ import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePaddingRelative
 import androidx.coordinatorlayout.widget.CoordinatorLayout
-import androidx.palette.graphics.Palette
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -61,7 +59,6 @@ import dev.icerock.moko.resources.StringResource
 import eu.davidea.flexibleadapter.FlexibleAdapter
 import eu.davidea.flexibleadapter.SelectableAdapter
 import eu.kanade.tachiyomi.R
-import eu.kanade.tachiyomi.data.coil.getBestColor
 import eu.kanade.tachiyomi.data.database.models.Category
 import eu.kanade.tachiyomi.data.database.models.Chapter
 import eu.kanade.tachiyomi.data.database.models.seriesType
@@ -105,12 +102,10 @@ import eu.kanade.tachiyomi.util.isLocal
 import eu.kanade.tachiyomi.util.moveCategories
 import eu.kanade.tachiyomi.util.storage.getUriCompat
 import eu.kanade.tachiyomi.util.system.addCheckBoxPrompt
-import eu.kanade.tachiyomi.util.system.contextCompatColor
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.e
 import eu.kanade.tachiyomi.util.system.getResourceColor
 import eu.kanade.tachiyomi.util.system.ignoredSystemInsets
-import eu.kanade.tachiyomi.util.system.isInNightMode
 import eu.kanade.tachiyomi.util.system.isLandscape
 import eu.kanade.tachiyomi.util.system.isOnline
 import eu.kanade.tachiyomi.util.system.isPromptChecked
@@ -144,7 +139,6 @@ import eu.kanade.tachiyomi.widget.LinearLayoutManagerAccurateOffset
 import java.io.File
 import java.io.IOException
 import java.util.Locale
-import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
@@ -305,109 +299,22 @@ class MangaDetailsController :
         binding.swipeRefresh.isRefreshing = presenter.isLoading
         binding.swipeRefresh.setOnRefreshListener { presenter.refreshAll() }
         updateToolbarTitleAlpha()
-        if (presenter.preferences.themeMangaDetails().get()) {
-            setItemColors()
-        }
+        setItemColors()
     }
 
-    private fun setAccentColorValue(colorToUse: Int? = null) {
+    private fun setAccentColorValue() {
         val context = view?.context ?: return
-        setCoverColorValue(colorToUse)
-        accentColor = if (presenter.preferences.themeMangaDetails().get()) {
-            (colorToUse ?: manga?.vibrantCoverColor)?.let {
-                val luminance = ColorUtils.calculateLuminance(it).toFloat()
-                if (if (!context.isInNightMode()) luminance > 0.4 else luminance <= 0.6) {
-                    ColorUtils.blendARGB(
-                        it,
-                        context.contextCompatColor(R.color.colorOnDownloadBadgeDayNight),
-                        (if (!context.isInNightMode()) luminance else -(luminance - 1))
-                            .toFloat() * if (context.isInNightMode()) 0.33f else 0.5f,
-                    )
-                } else {
-                    it
-                }
-            }
-        } else {
-            null
-        }
-    }
-
-    private fun setCoverColorValue(colorToUse: Int? = null) {
-        val context = view?.context ?: return
-        val colorBack = context.getResourceColor(R.attr.background)
-        coverColor =
-            (
-                if (presenter.preferences.themeMangaDetails().get()) {
-                    (colorToUse ?: manga?.vibrantCoverColor)
-                } else {
-                    ColorUtils.blendARGB(
-                        context.getResourceColor(R.attr.colorSecondary),
-                        colorBack,
-                        0.5f,
-                    )
-                }
-                )?.let {
-                // this makes the color more consistent regardless of theme
-                val dominant = it
-                val domLum = ColorUtils.calculateLuminance(dominant)
-                val lumWrongForTheme =
-                    (if (context.isInNightMode()) domLum > 0.8 else domLum <= 0.2)
-                ColorUtils.blendARGB(
-                    it,
-                    colorBack,
-                    if (lumWrongForTheme) 0.9f else 0.7f,
-                )
-            }
+        accentColor = context.getResourceColor(R.attr.colorSecondary)
+        coverColor = context.getResourceColor(R.attr.background)
     }
 
     private fun setRefreshStyle() {
-        with(binding.swipeRefresh) {
-            if (presenter.preferences.themeMangaDetails().get() && accentColor != null && headerColor != null) {
-                val newColor = makeColorFrom(
-                    hueOf = accentColor!!,
-                    satAndLumOf = context.getResourceColor(R.attr.actionBarTintColor),
-                )
-                setColorSchemeColors(newColor)
-                setProgressBackgroundColorSchemeColor(headerColor!!)
-            } else {
-                setStyle()
-            }
-        }
+        binding.swipeRefresh.setStyle()
     }
 
-    private fun setHeaderColorValue(colorToUse: Int? = null) {
-        val context = view?.context ?: return
-        headerColor = if (presenter.preferences.themeMangaDetails().get()) {
-            (colorToUse ?: manga?.vibrantCoverColor)?.let { color ->
-                val newColor =
-                    makeColorFrom(color, context.getResourceColor(R.attr.colorPrimaryVariant))
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1 || context.isInNightMode()) {
-                    activity?.window?.navigationBarColor = ColorUtils.setAlphaComponent(
-                        newColor,
-                        Color.alpha(activity?.window?.navigationBarColor ?: Color.BLACK),
-                    )
-                }
-                newColor
-            }
-        } else {
-            null
-        }
+    private fun setHeaderColorValue() {
+        headerColor = view?.context?.getResourceColor(R.attr.colorPrimaryVariant)
         setRefreshStyle()
-    }
-
-    @ColorInt
-    private fun makeColorFrom(@ColorInt hueOf: Int, @ColorInt satAndLumOf: Int): Int {
-        val satLumArray = FloatArray(3)
-        val hueArray = FloatArray(3)
-        ColorUtils.colorToHSL(satAndLumOf, satLumArray)
-        ColorUtils.colorToHSL(hueOf, hueArray)
-        return ColorUtils.HSLToColor(
-            floatArrayOf(
-                hueArray[0],
-                satLumArray[1],
-                satLumArray[2],
-            ),
-        )
     }
 
     private fun setItemColors() {
@@ -444,9 +351,10 @@ class MangaDetailsController :
         binding.fab.backgroundTintList = ColorStateList(states, colors)
         val textColors = intArrayOf(
             ColorUtils.setAlphaComponent(context.getResourceColor(R.attr.colorOnSurface), 97),
-            context.getResourceColor(AR.attr.textColorPrimaryInverse),
+            context.getResourceColor(R.attr.colorOnSecondary),
         )
         binding.fab.setTextColor(ColorStateList(states, textColors))
+        binding.fab.iconTint = ColorStateList(states, textColors)
     }
 
     /** Check if device is tablet, and use a second recycler to hold the details header if so */
@@ -537,17 +445,11 @@ class MangaDetailsController :
                     super.onScrolled(recyclerView, dx, dy)
                     if (!isTablet) {
                         updateToolbarTitleAlpha(isScrollingDown = dy > 0 && !binding.root.context.isTablet())
-                        val atTop = !recyclerView.canScrollVertically(-1)
-                        val tY = getHeader()?.binding?.backdrop?.translationY ?: 0f
-                        getHeader()?.binding?.backdrop?.translationY = max(0f, tY + dy * 0.25f)
-                        if (atTop) getHeader()?.binding?.backdrop?.translationY = 0f
                     }
                 }
 
                 override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-                    val atTop = !recyclerView.canScrollVertically(-1)
                     updateToolbarTitleAlpha()
-                    if (atTop) getHeader()?.binding?.backdrop?.translationY = 0f
                 }
             },
         )
@@ -664,27 +566,6 @@ class MangaDetailsController :
                         )
                     } ?: drawable
 
-                    // Don't use 'copy', Palette doesn't like its bitmap, could be caused by mutability is disabled,
-                    // or perhaps because it's HARDWARE configured, not entirely sure why, the behaviour is not
-                    // documented by Google.
-                    val bitmap = (drawable as? BitmapDrawable)?.bitmap
-                    // Generate the Palette on a background thread.
-                    if (bitmap != null) {
-                        Palette.from(bitmap).generate { palette ->
-                            if (presenter.preferences.themeMangaDetails().get()) {
-                                launchUI {
-                                    val vibrantColor = palette?.getBestColor() ?: return@launchUI
-                                    manga?.vibrantCoverColor = vibrantColor
-                                    setAccentColorValue(vibrantColor)
-                                    setHeaderColorValue(vibrantColor)
-                                    setItemColors()
-                                }
-                            } else {
-                                setCoverColorValue()
-                                coverColor?.let { color -> getHeader()?.setBackDrop(color) }
-                            }
-                        }
-                    }
                     binding.mangaCoverFull.setImageDrawable(copy)
                     getHeader()?.updateCover(manga!!)
                 },
@@ -1500,7 +1381,6 @@ class MangaDetailsController :
     override fun updateScroll() {
         updateToolbarTitleAlpha()
         if (!binding.recycler.canScrollVertically(-1)) {
-            getHeader()?.binding?.backdrop?.translationY = 0f
             activityBinding?.appBar?.y = 0f
             colorToolbar(isColor = false, animate = false)
         }

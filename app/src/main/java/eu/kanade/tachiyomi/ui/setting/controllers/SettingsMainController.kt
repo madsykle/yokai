@@ -21,6 +21,7 @@ import eu.kanade.tachiyomi.ui.setting.iconTint
 import eu.kanade.tachiyomi.ui.setting.onClick
 import eu.kanade.tachiyomi.ui.setting.onLongClick
 import eu.kanade.tachiyomi.ui.setting.preference
+import eu.kanade.tachiyomi.ui.setting.preferenceCategory
 import eu.kanade.tachiyomi.ui.setting.preferenceLongClickable
 import eu.kanade.tachiyomi.util.system.getResourceColor
 import eu.kanade.tachiyomi.util.system.toast
@@ -43,79 +44,102 @@ class SettingsMainController : SettingsLegacyController(), FloatingSearchInterfa
 
         val tintColor = context.getResourceColor(R.attr.colorSecondary)
 
-        preference {
-            iconRes = R.drawable.ic_tune_24dp
-            iconTint = tintColor
-            titleRes = MR.strings.general
-            onClick { navigateTo(SettingsGeneralController()) }
-        }
-        preference {
-            iconRes = R.drawable.ic_appearance_outline_24dp
-            iconTint = tintColor
-            titleRes = MR.strings.appearance
-            onClick { navigateTo(SettingsAppearanceController()) }
-        }
-        preference {
-            iconRes = R.drawable.ic_library_outline_24dp
-            iconTint = tintColor
-            titleRes = MR.strings.library
-            onClick { navigateTo(SettingsLibraryController()) }
-        }
-        preference {
-            iconRes = R.drawable.ic_read_outline_24dp
-            iconTint = tintColor
-            titleRes = MR.strings.reader
-            onClick { navigateTo(SettingsReaderController()) }
-        }
-        preference {
-            iconRes = R.drawable.ic_file_download_24dp
-            iconTint = tintColor
-            titleRes = MR.strings.downloads
-            onClick { navigateTo(SettingsDownloadController()) }
-        }
-        preference {
-            iconRes = R.drawable.ic_browse_outline_24dp
-            iconTint = tintColor
-            titleRes = MR.strings.browse
-            onClick { navigateTo(SettingsBrowseController()) }
-        }
-        preference {
-            iconRes = R.drawable.ic_sync_24dp
-            iconTint = tintColor
-            titleRes = MR.strings.tracking
-            onClick { navigateTo(SettingsTrackingController()) }
-        }
-        preferenceLongClickable {
-            iconRes = R.drawable.ic_storage_24dp
-            iconTint = tintColor
-            titleRes = MR.strings.data_and_storage
-            onClick { navigateTo(SettingsDataController()) }
-            onLongClick {
-                navigateTo(SettingsDataLegacyController())
-                context.toast("You're entering legacy version of 'Data and storage'")
+        preferenceCategory {
+            title = context.getString(R.string.oboro_settings_personalize)
+
+            preference {
+                iconRes = R.drawable.ic_tune_24dp
+                iconTint = tintColor
+                titleRes = MR.strings.general
+                summary = context.getString(R.string.oboro_settings_general_summary)
+                onClick { navigateTo(SettingsGeneralController()) }
+            }
+            preference {
+                iconRes = R.drawable.ic_appearance_outline_24dp
+                iconTint = tintColor
+                titleRes = MR.strings.appearance
+                summary = context.getString(R.string.oboro_settings_appearance_summary)
+                onClick { navigateTo(SettingsAppearanceController()) }
             }
         }
-        preference {
-            iconRes = R.drawable.ic_security_24dp
-            iconTint = tintColor
-            titleRes = MR.strings.security
-            onClick { navigateTo(SettingsSecurityController()) }
-        }
-        preferenceLongClickable {
-            iconRes = R.drawable.ic_code_24dp
-            iconTint = tintColor
-            titleRes = MR.strings.advanced
-            onClick { navigateTo(SettingsAdvancedLegacyController()) }
-            onLongClick {
-                navigateTo(SettingsAdvancedController())
-                context.toast("You're entering experimental version of 'Advanced'")
+        preferenceCategory {
+            title = context.getString(R.string.oboro_settings_reading)
+
+            preference {
+                iconRes = R.drawable.ic_library_outline_24dp
+                iconTint = tintColor
+                titleRes = MR.strings.library
+                summary = context.getString(R.string.oboro_settings_library_summary)
+                onClick { navigateTo(SettingsLibraryController()) }
+            }
+            preference {
+                iconRes = R.drawable.ic_read_outline_24dp
+                iconTint = tintColor
+                titleRes = MR.strings.reader
+                summary = context.getString(R.string.oboro_settings_reader_summary)
+                onClick { navigateTo(SettingsReaderController()) }
+            }
+            preference {
+                iconRes = R.drawable.ic_file_download_24dp
+                iconTint = tintColor
+                titleRes = MR.strings.downloads
+                summary = context.getString(R.string.oboro_settings_downloads_summary)
+                onClick { navigateTo(SettingsDownloadController()) }
+            }
+            preference {
+                iconRes = R.drawable.ic_browse_outline_24dp
+                iconTint = tintColor
+                titleRes = MR.strings.browse
+                summary = context.getString(R.string.oboro_settings_browse_summary)
+                onClick { navigateTo(SettingsBrowseController()) }
+            }
+            preference {
+                iconRes = R.drawable.ic_sync_24dp
+                iconTint = tintColor
+                titleRes = MR.strings.tracking
+                summary = context.getString(R.string.oboro_settings_tracking_summary)
+                onClick { navigateTo(SettingsTrackingController()) }
             }
         }
-        preference {
-            iconRes = R.drawable.ic_info_outline_24dp
-            iconTint = tintColor
-            titleRes = MR.strings.about
-            onClick { navigateTo(AboutController()) }
+        preferenceCategory {
+            title = context.getString(R.string.oboro_settings_app_data)
+
+            preferenceLongClickable {
+                iconRes = R.drawable.ic_storage_24dp
+                iconTint = tintColor
+                titleRes = MR.strings.data_and_storage
+                summary = context.getString(R.string.oboro_settings_data_summary)
+                onClick { navigateTo(SettingsDataController()) }
+                onLongClick {
+                    navigateTo(SettingsDataLegacyController())
+                    context.toast("You're entering legacy version of 'Data and storage'")
+                }
+            }
+            preference {
+                iconRes = R.drawable.ic_security_24dp
+                iconTint = tintColor
+                titleRes = MR.strings.security
+                summary = context.getString(R.string.oboro_settings_security_summary)
+                onClick { navigateTo(SettingsSecurityController()) }
+            }
+            preferenceLongClickable {
+                iconRes = R.drawable.ic_code_24dp
+                iconTint = tintColor
+                titleRes = MR.strings.advanced
+                summary = context.getString(R.string.oboro_settings_advanced_summary)
+                onClick { navigateTo(SettingsAdvancedLegacyController()) }
+                onLongClick {
+                    navigateTo(SettingsAdvancedController())
+                    context.toast("You're entering experimental version of 'Advanced'")
+                }
+            }
+            preference {
+                iconRes = R.drawable.ic_info_outline_24dp
+                iconTint = tintColor
+                titleRes = MR.strings.about
+                summary = context.getString(R.string.oboro_settings_about_summary)
+                onClick { navigateTo(AboutController()) }
+            }
         }
         this
     }

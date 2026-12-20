@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.ui.reader.settings
 
-import android.app.Activity
 import android.content.Context
 import android.content.res.Configuration
 import android.util.AttributeSet
@@ -8,7 +7,6 @@ import androidx.core.view.isVisible
 import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.databinding.ReaderPagedLayoutBinding
-import eu.kanade.tachiyomi.ui.reader.ReaderActivity
 import eu.kanade.tachiyomi.util.bindToPreference
 import eu.kanade.tachiyomi.util.lang.addBetaTag
 import eu.kanade.tachiyomi.util.system.DeviceUtil
@@ -22,9 +20,10 @@ class ReaderPagedView @JvmOverloads constructor(context: Context, attrs: Attribu
     var needsActivityRecreate = false
     override fun inflateBinding() = ReaderPagedLayoutBinding.bind(this)
     override fun initGeneralPreferences() {
+        activity = context.readerActivity()
         with(binding) {
             scaleType.bindToPreference(preferences.imageScaleType(), 1) {
-                val mangaViewer = (context as? ReaderActivity)?.viewModel?.getMangaReadingMode() ?: 0
+                val mangaViewer = activity.viewModel.getMangaReadingMode()
                 val isWebtoonView = ReadingModeType.isWebtoonType(mangaViewer)
                 updatePagedGroup(!isWebtoonView)
                 landscapeZoom.isVisible = it == SubsamplingScaleImageView.SCALE_TYPE_CENTER_INSIDE - 1
@@ -42,7 +41,7 @@ class ReaderPagedView @JvmOverloads constructor(context: Context, attrs: Attribu
                 needsActivityRecreate = true
             }
             pageLayout.bindToPreference(preferences.pageLayout()) {
-                val mangaViewer = (context as? ReaderActivity)?.viewModel?.getMangaReadingMode() ?: 0
+                val mangaViewer = activity.viewModel.getMangaReadingMode()
                 val isWebtoonView = ReadingModeType.isWebtoonType(mangaViewer)
                 updatePagedGroup(!isWebtoonView)
             }
@@ -51,7 +50,7 @@ class ReaderPagedView @JvmOverloads constructor(context: Context, attrs: Attribu
 
             pageLayout.title = pageLayout.title.toString().addBetaTag(context)
 
-            val mangaViewer = (context as? ReaderActivity)?.viewModel?.getMangaReadingMode() ?: 0
+            val mangaViewer = activity.viewModel.getMangaReadingMode()
             val isWebtoonView = ReadingModeType.isWebtoonType(mangaViewer)
             val hasMargins = mangaViewer == ReadingModeType.CONTINUOUS_VERTICAL.flagValue
             cropBordersWebtoon.bindToPreference(if (hasMargins) preferences.cropBorders() else preferences.cropBordersWebtoon())
@@ -107,16 +106,16 @@ class ReaderPagedView @JvmOverloads constructor(context: Context, attrs: Attribu
             -> true
             else -> false
         }
-        val ogView = (context as? Activity)?.window?.decorView
+        val ogView = activity.window.decorView
         binding.landscapeZoom.isVisible = show && preferences.imageScaleType().get() == SubsamplingScaleImageView.SCALE_TYPE_CENTER_INSIDE
         binding.extendPastCutout.isVisible =
             show && isFullFit
-                && DeviceUtil.hasCutout(context as? Activity).ordinal >= DeviceUtil.CutoutSupport.LEGACY.ordinal
+                && DeviceUtil.hasCutout(activity).ordinal >= DeviceUtil.CutoutSupport.LEGACY.ordinal
                 && preferences.fullscreen().get()
         binding.extendPastCutoutLandscape.isVisible =
-            DeviceUtil.hasCutout(context as? Activity).ordinal >= DeviceUtil.CutoutSupport.MODERN.ordinal
+            DeviceUtil.hasCutout(activity).ordinal >= DeviceUtil.CutoutSupport.MODERN.ordinal
                 && preferences.fullscreen().get()
-                && ogView?.resources?.configuration?.orientation == Configuration.ORIENTATION_LANDSCAPE
+                && ogView.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         if (binding.extendPastCutoutLandscape.isVisible) {
             binding.filterLinearLayout.removeView(binding.extendPastCutoutLandscape)
             binding.filterLinearLayout.addView(

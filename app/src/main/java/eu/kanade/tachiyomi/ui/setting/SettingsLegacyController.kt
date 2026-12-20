@@ -1,19 +1,33 @@
 package eu.kanade.tachiyomi.ui.setting
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
 import android.animation.ArgbEvaluator
 import android.animation.ValueAnimator
+import android.annotation.SuppressLint
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
+import android.graphics.drawable.RippleDrawable
 import android.os.Bundle
 import android.util.TypedValue
 import android.view.ContextThemeWrapper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
+import androidx.core.view.updatePaddingRelative
 import androidx.preference.Preference
+import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceController
 import androidx.preference.PreferenceGroup
+import androidx.preference.PreferenceGroupAdapter
 import androidx.preference.PreferenceScreen
+import androidx.preference.PreferenceViewHolder
+import androidx.recyclerview.widget.RecyclerView
 import com.bluelinelabs.conductor.ControllerChangeHandler
 import com.bluelinelabs.conductor.ControllerChangeType
 import eu.kanade.tachiyomi.R
@@ -45,7 +59,73 @@ abstract class SettingsLegacyController : PreferenceController(), SettingsContro
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         listView.layoutManager = LinearLayoutManagerAccurateOffset(view.context)
+        val gutter = view.resources.getDimensionPixelSize(R.dimen.oboro_gutter)
+        listView.updatePaddingRelative(start = gutter, end = gutter)
+        setDivider(null)
     }
+
+    @SuppressLint("RestrictedApi")
+    override fun onCreateAdapter(preferenceScreen: PreferenceScreen): RecyclerView.Adapter<*> =
+        object : PreferenceGroupAdapter(preferenceScreen) {
+            override fun onBindViewHolder(holder: PreferenceViewHolder, position: Int) {
+                super.onBindViewHolder(holder, position)
+                val preference = getItem(position) ?: return
+                val row = holder.itemView
+                val resources = row.resources
+                val gutter = resources.getDimensionPixelSize(R.dimen.oboro_gutter)
+                val category = preference is PreferenceCategory
+                row.minimumHeight = resources.getDimensionPixelSize(R.dimen.oboro_touch_target)
+                row.updatePaddingRelative(
+                    start = gutter,
+                    end = gutter,
+                    top = if (category) gutter else gutter * 3 / 4,
+                    bottom = if (category) gutter / 2 else gutter * 3 / 4,
+                )
+                (holder.findViewById(android.R.id.title) as? TextView)?.apply {
+                    isSingleLine = false
+                    if (category) {
+                        setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+                        setTextColor(context.getResourceColor(android.R.attr.textColorSecondary))
+                    }
+                }
+                holder.isDividerAllowedAbove = false
+                holder.isDividerAllowedBelow = false
+                if (category) {
+                    row.background = null
+                    return
+                }
+                val previous = if (position > 0) getItem(position - 1) else null
+                val next = if (position + 1 < itemCount) getItem(position + 1) else null
+                val first = previous == null || previous is PreferenceCategory || previous.parent != preference.parent
+                val last = next == null || next is PreferenceCategory || next.parent != preference.parent
+                val radius = resources.getDimension(R.dimen.oboro_panel_radius)
+                val corners = floatArrayOf(
+                    if (first) radius else 0f, if (first) radius else 0f,
+                    if (first) radius else 0f, if (first) radius else 0f,
+                    if (last) radius else 0f, if (last) radius else 0f,
+                    if (last) radius else 0f, if (last) radius else 0f,
+                )
+                val surface = GradientDrawable().apply {
+                    setColor(row.context.getResourceColor(R.attr.colorSurface))
+                    cornerRadii = corners
+                }
+                val content = if (last) surface else LayerDrawable(
+                    arrayOf(surface, ColorDrawable(row.context.getResourceColor(R.attr.colorOutline))),
+                ).apply {
+                    setLayerHeight(1, resources.displayMetrics.density.toInt().coerceAtLeast(1))
+                    setLayerGravity(1, android.view.Gravity.BOTTOM)
+                    setLayerInset(1, gutter, 0, gutter, 0)
+                }
+                row.background = RippleDrawable(
+                    ColorStateList.valueOf(row.context.getResourceColor(R.attr.colorControlHighlight)),
+                    content,
+                    GradientDrawable().apply {
+                        setColor(Color.WHITE)
+                        cornerRadii = corners
+                    },
+                )
+            }
+        }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup, savedInstanceState: Bundle?): View {
         val view = super.onCreateView(inflater, container, savedInstanceState)
@@ -88,13 +168,22 @@ abstract class SettingsLegacyController : PreferenceController(), SettingsContro
     }
 
     private fun animatePreferenceHighlight(view: View) {
+        val foreground = view.foreground
+        val highlight = ColorDrawable(Color.TRANSPARENT)
+        view.foreground = highlight
         ValueAnimator
             .ofObject(ArgbEvaluator(), Color.TRANSPARENT, view.context.getResourceColor(R.attr.colorControlHighlight))
             .apply {
                 duration = 500L
-                repeatCount = 2
-                addUpdateListener { animator -> view.setBackgroundColor(animator.animatedValue as Int) }
-                reverse()
+                repeatCount = 3
+                repeatMode = ValueAnimator.REVERSE
+                addUpdateListener { animator -> highlight.color = animator.animatedValue as Int }
+                addListener(object : AnimatorListenerAdapter() {
+                    override fun onAnimationEnd(animation: Animator) {
+                        if (view.foreground === highlight) view.foreground = foreground
+                    }
+                })
+                start()
             }
     }
 

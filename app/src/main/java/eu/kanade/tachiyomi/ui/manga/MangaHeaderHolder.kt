@@ -3,12 +3,8 @@ package eu.kanade.tachiyomi.ui.manga
 import android.animation.AnimatorInflater
 import android.annotation.SuppressLint
 import android.content.res.ColorStateList
-import android.graphics.Bitmap
 import android.graphics.Color
-import android.graphics.RenderEffect
-import android.graphics.Shader
-import android.graphics.drawable.BitmapDrawable
-import android.os.Build
+import android.text.method.LinkMovementMethod
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
@@ -16,7 +12,6 @@ import android.widget.TextView
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
-import androidx.core.graphics.drawable.toDrawable
 import androidx.core.text.buildSpannedString
 import androidx.core.text.scale
 import androidx.core.view.isInvisible
@@ -25,7 +20,6 @@ import androidx.core.view.updateLayoutParams
 import androidx.core.widget.TextViewCompat
 import androidx.transition.TransitionSet
 import androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat
-import coil3.asDrawable
 import coil3.request.CachePolicy
 import coil3.request.error
 import coil3.request.placeholder
@@ -43,12 +37,9 @@ import eu.kanade.tachiyomi.ui.base.holder.BaseFlexibleViewHolder
 import eu.kanade.tachiyomi.util.isLocal
 import eu.kanade.tachiyomi.util.lang.toNormalized
 import eu.kanade.tachiyomi.util.system.getResourceColor
-import eu.kanade.tachiyomi.util.system.isInNightMode
-import eu.kanade.tachiyomi.util.system.isLTR
 import eu.kanade.tachiyomi.util.view.resetStrokeColor
 import io.noties.markwon.Markwon
 import io.noties.markwon.SoftBreakAddsNewLinePlugin
-import android.text.method.LinkMovementMethod
 import yokai.i18n.MR
 import yokai.util.coil.loadManga
 import yokai.util.lang.getString
@@ -129,9 +120,6 @@ class MangaHeaderHolder(
                 }
                 false
             }
-            if (!itemView.resources.isLTR) {
-                moreBgGradient.rotation = 180f
-            }
             lessButton.setOnClickListener {
                 collapseDesc(true)
             }
@@ -168,7 +156,6 @@ class MangaHeaderHolder(
                 true
             }
             mangaSummary.customSelectionActionModeCallback = adapter.delegate.customActionMode(mangaSummary)
-            applyBlur()
             mangaCover.setOnClickListener { adapter.delegate.zoomImageFromThumb(coverCard) }
             trackButton.setOnClickListener { adapter.delegate.showTrackingSheet() }
             if (startExpanded) {
@@ -180,19 +167,6 @@ class MangaHeaderHolder(
                 chapterLayout.isVisible = false
                 expandDesc()
             }
-        }
-    }
-
-    private fun applyBlur() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            binding?.backdrop?.alpha = 0.2f
-            binding?.backdrop?.setRenderEffect(
-                RenderEffect.createBlurEffect(
-                    20f,
-                    20f,
-                    Shader.TileMode.MIRROR,
-                ),
-            )
         }
     }
 
@@ -264,8 +238,6 @@ class MangaHeaderHolder(
         setDescription()
         binding.mangaGenresTags.isVisible = isTablet
         binding.lessButton.isVisible = false
-        binding.title.maxLines = 4
-        binding.mangaAuthor.maxLines = 2
         adapter.recyclerView.post {
             adapter.delegate.updateScroll()
         }
@@ -289,10 +261,12 @@ class MangaHeaderHolder(
             binding.chaptersTitle.text =
                 itemView.context.getString(MR.plurals.chapters_plural, count, count)
             binding.filtersText.text = presenter.currentFilters()
+            binding.filtersText.isVisible = binding.filtersText.text.isNotBlank()
         } else if (chapterBinding != null) {
             chapterBinding.chaptersTitle.text =
                 itemView.context.getString(MR.plurals.chapters_plural, count, count)
             chapterBinding.filtersText.text = presenter.currentFilters()
+            chapterBinding.filtersText.isVisible = chapterBinding.filtersText.text.isNotBlank()
         }
     }
 
@@ -307,10 +281,10 @@ class MangaHeaderHolder(
                 chapterBinding.chaptersTitle.text =
                     itemView.context.getString(MR.plurals.chapters_plural, count, count)
                 chapterBinding.filtersText.text = presenter.currentFilters()
-                if (adapter.preferences.themeMangaDetails().get()) {
-                    val accentColor = adapter.delegate.accentColor() ?: return
-                    chapterBinding.filterButton.imageTintList = ColorStateList.valueOf(accentColor)
-                }
+                chapterBinding.filtersText.isVisible = chapterBinding.filtersText.text.isNotBlank()
+                chapterBinding.filterButton.imageTintList = ColorStateList.valueOf(
+                    itemView.context.getResourceColor(R.attr.colorSecondary),
+                )
             }
             return
         }
@@ -456,66 +430,21 @@ class MangaHeaderHolder(
         }
 
         binding.filtersText.text = presenter.currentFilters()
+        binding.filtersText.isVisible = binding.filtersText.text.isNotBlank()
 
-        if (manga.isLocal()) {
-            binding.webviewButton.isVisible = false
-            binding.shareButton.isVisible = false
-        }
+        binding.webviewButton.isVisible = !manga.isLocal()
+        binding.shareButton.isVisible = !manga.isLocal()
 
+        updateColors(false)
         if (!manga.initialized) return
         updateCover(manga)
-        if (adapter.preferences.themeMangaDetails().get()) {
-            updateColors(false)
-        }
     }
 
     private fun setGenreTags(binding: MangaHeaderItemBinding, manga: Manga) {
         with(binding.mangaGenresTags) {
             removeAllViews()
-            val dark = context.isInNightMode()
-            val amoled = adapter.delegate.mangaPresenter().preferences.themeDarkAmoled().get()
-            val baseTagColor = context.getResourceColor(R.attr.background)
-            val bgArray = FloatArray(3)
-            val accentArray = FloatArray(3)
-
-            ColorUtils.colorToHSL(baseTagColor, bgArray)
-            ColorUtils.colorToHSL(adapter.delegate.accentColor() ?: context.getResourceColor(R.attr.colorSecondary), accentArray)
-            val downloadedColor = ColorUtils.setAlphaComponent(
-                ColorUtils.HSLToColor(
-                    floatArrayOf(
-                        if (adapter.delegate.accentColor() != null) accentArray[0] else bgArray[0],
-                        bgArray[1],
-                        (
-                            when {
-                                amoled && dark -> 0.1f
-                                dark -> 0.225f
-                                else -> 0.85f
-                            }
-                            ),
-                    ),
-                ),
-                199,
-            )
-            val textColor = ColorUtils.HSLToColor(
-                floatArrayOf(
-                    accentArray[0],
-                    accentArray[1],
-                    if (dark) 0.945f else 0.175f,
-                ),
-            )
-            val states = arrayOf(
-                intArrayOf(-AR.attr.state_activated),
-                intArrayOf(),
-            )
-            val colors = intArrayOf(
-                downloadedColor,
-                ColorUtils.blendARGB(
-                    downloadedColor,
-                    context.getResourceColor(R.attr.colorControlNormal),
-                    0.25f,
-                ),
-            )
-            val colorStateList = ColorStateList(states, colors)
+            val textColor = context.getResourceColor(AR.attr.textColorSecondary)
+            val colorStateList = ColorStateList.valueOf(context.getResourceColor(R.attr.background))
             if (manga.genre.isNullOrBlank().not()) {
                 (manga.getGenres() ?: emptyList()).map { genreText ->
                     val chip = LayoutInflater.from(binding.root.context).inflate(
@@ -527,6 +456,7 @@ class MangaHeaderHolder(
                     chip.id = id
                     chip.chipBackgroundColor = colorStateList
                     chip.setTextColor(textColor)
+                    chip.setEnsureMinTouchTargetSize(true)
                     chip.text = genreText
                     chip.setOnClickListener {
                         adapter.delegate.showFloatingActionMode(chip, isTag = true)
@@ -574,11 +504,6 @@ class MangaHeaderHolder(
         }
     }
 
-    fun setBackDrop(color: Int) {
-        binding ?: return
-        binding.trueBackdrop.setBackgroundColor(color)
-    }
-
     fun updateColors(updateAll: Boolean = true) {
         val accentColor = adapter.delegate.accentColor() ?: return
         if (binding == null) {
@@ -615,9 +540,10 @@ class MangaHeaderHolder(
 
             val textColors = intArrayOf(
                 ColorUtils.setAlphaComponent(root.context.getResourceColor(R.attr.colorOnSurface), 97),
-                root.context.getResourceColor(AR.attr.textColorPrimaryInverse),
+                root.context.getResourceColor(R.attr.colorOnSecondary),
             )
             startReadingButton.setTextColor(ColorStateList(states, textColors))
+            startReadingButton.iconTint = ColorStateList(states, textColors)
             trackButton.iconTint = ColorStateList.valueOf(accentColor)
             favoriteButton.iconTint = ColorStateList.valueOf(accentColor)
             if (updateAll) {
@@ -676,29 +602,6 @@ class MangaHeaderHolder(
             error(drawable)
             if (manga.favorite) networkCachePolicy(CachePolicy.READ_ONLY)
             diskCachePolicy(CachePolicy.READ_ONLY)
-        }
-        binding.backdrop.loadManga(manga) {
-            placeholder(drawable)
-            error(drawable)
-            if (manga.favorite) networkCachePolicy(CachePolicy.READ_ONLY)
-            diskCachePolicy(CachePolicy.READ_ONLY)
-            target(
-                onSuccess = {
-                    val result = it.asDrawable(itemView.resources)
-                    val bitmap = (result as? BitmapDrawable)?.bitmap
-                    if (bitmap == null) {
-                        binding.backdrop.setImageDrawable(result)
-                        return@target
-                    }
-                    val yOffset = (bitmap.height / 2 * 0.33).toInt()
-
-                    binding.backdrop.setImageDrawable(
-                        Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height - yOffset)
-                            .toDrawable(itemView.resources),
-                    )
-                    applyBlur()
-                },
-            )
         }
     }
 

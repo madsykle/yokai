@@ -8,7 +8,8 @@ import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.databinding.DownloadItemBinding
 import eu.kanade.tachiyomi.ui.base.holder.BaseFlexibleViewHolder
 import eu.kanade.tachiyomi.util.chapter.ChapterUtil.Companion.preferredChapterName
-import eu.kanade.tachiyomi.util.view.setVectorCompat
+import yokai.i18n.MR
+import yokai.util.lang.getString
 
 /**
  * Class used to hold the data of a download.
@@ -42,22 +43,12 @@ class DownloadHolder(private val view: View, val adapter: DownloadAdapter) :
         // Update the manga title
         binding.title.text = download.manga.title
 
-        // Update the progress bar and the number of downloaded pages
-        val pages = download.pages
-        if (pages == null) {
-            binding.downloadProgress.progress = 0
-            binding.downloadProgress.max = 1
-            binding.downloadProgressText.text = ""
-        } else {
-            binding.downloadProgress.max = pages.size * 100
-            notifyProgress()
-            notifyDownloadedPages()
-        }
-
-        binding.downloadMenu.setVectorCompat(
-            R.drawable.ic_more_vert_24dp,
-            R.attr.colorOnBackground,
-        )
+        // Reset recycled progress before applying the current download.
+        binding.downloadProgress.max = (download.pages?.size?.times(100) ?: 1).coerceAtLeast(1)
+        binding.downloadProgress.progress = download.pageProgress
+        notifyDownloadedPages()
+        binding.downloadMenu.contentDescription =
+            "${view.context.getString(MR.strings.more)} · ${download.manga.title} · ${binding.chapterTitle.text}"
     }
 
     /**
@@ -65,9 +56,7 @@ class DownloadHolder(private val view: View, val adapter: DownloadAdapter) :
      */
     fun notifyProgress() {
         val pages = download.pages ?: return
-        if (binding.downloadProgress.max == 1) {
-            binding.downloadProgress.max = pages.size * 100
-        }
+        binding.downloadProgress.max = (pages.size * 100).coerceAtLeast(1)
         binding.downloadProgress.setProgressCompat(download.pageProgress, true)
     }
 
@@ -75,8 +64,28 @@ class DownloadHolder(private val view: View, val adapter: DownloadAdapter) :
      * Updates the text field of the number of downloaded pages.
      */
     fun notifyDownloadedPages() {
-        val pages = download.pages ?: return
-        binding.downloadProgressText.text = "${download.downloadedImages}/${pages.size}"
+        val status = view.context.getString(
+            when (download.status) {
+                Download.State.DOWNLOADING -> MR.strings.downloading
+                Download.State.DOWNLOADED -> MR.strings.downloaded
+                Download.State.ERROR -> MR.strings.download_error
+                else -> MR.strings.pending
+            },
+        )
+        val pages = download.pages
+        binding.downloadProgressText.text = if (pages.isNullOrEmpty()) {
+            status
+        } else {
+            "$status · ${download.downloadedImages}/${pages.size}"
+        }
+        val color = view.context.getColor(
+            if (download.status == Download.State.ERROR) {
+                R.color.download_queue_error
+            } else {
+                R.color.download_queue_secondary
+            },
+        )
+        binding.downloadProgressText.setTextColor(color)
     }
 
     override fun onActionStateChanged(position: Int, actionState: Int) {

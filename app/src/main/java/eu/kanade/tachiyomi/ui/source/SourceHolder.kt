@@ -3,6 +3,8 @@ package eu.kanade.tachiyomi.ui.source
 import android.content.res.ColorStateList
 import android.view.View
 import androidx.core.view.isVisible
+import com.google.android.material.shape.MaterialShapeDrawable
+import com.google.android.material.shape.ShapeAppearanceModel
 import eu.kanade.tachiyomi.R
 import yokai.i18n.MR
 import yokai.util.lang.getString
@@ -32,7 +34,25 @@ class SourceHolder(view: View, val adapter: SourceAdapter) :
 
     fun bind(item: SourceItem) {
         val source = item.source
-        // setCardEdges(item)
+        val position = flexibleAdapterPosition
+        val previous = if (position > 0) adapter.getItem(position - 1) as? SourceItem else null
+        val next = if (position + 1 < adapter.itemCount) adapter.getItem(position + 1) as? SourceItem else null
+        val first = previous == null || previous.header != item.header
+        val last = next == null || next.header != item.header
+        val radius = itemView.resources.getDimension(R.dimen.oboro_panel_radius)
+        binding.card.background = MaterialShapeDrawable(
+            ShapeAppearanceModel.builder()
+                .setTopLeftCornerSize(if (first) radius else 0f)
+                .setTopRightCornerSize(if (first) radius else 0f)
+                .setBottomLeftCornerSize(if (last) radius else 0f)
+                .setBottomRightCornerSize(if (last) radius else 0f)
+                .build(),
+        ).apply {
+            fillColor = ColorStateList.valueOf(itemView.context.getResourceColor(R.attr.colorSurface))
+        }
+        binding.card.clipToOutline = true
+        itemView.background = binding.card.background.constantState?.newDrawable()
+        itemView.clipToOutline = true
 
         val underPinnedSection = item.header?.code?.equals(SourcePresenter.PINNED_KEY) ?: false
         val underLastUsedSection = item.header?.code?.equals(SourcePresenter.LAST_USED_KEY) ?: false
@@ -51,7 +71,8 @@ class SourceHolder(view: View, val adapter: SourceAdapter) :
                     },
                 ),
             )
-            compatToolTipText = context.getString(if (isPinned) MR.strings.unpin else MR.strings.pin)
+            contentDescription = context.getString(if (isPinned) MR.strings.unpin else MR.strings.pin)
+            compatToolTipText = contentDescription
             setImageResource(
                 if (isPinned) {
                     R.drawable.ic_pin_24dp

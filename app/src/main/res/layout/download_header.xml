@@ -4,37 +4,39 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/container"
     style="@style/Widget.Tachiyomi.CardView.Draggable"
-    android:layout_marginTop="8dp">
+    android:layout_marginHorizontal="16dp"
+    android:layout_marginTop="12dp"
+    app:cardBackgroundColor="@color/download_queue_background"
+    app:cardCornerRadius="12dp">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:gravity="center_vertical">
 
         <TextView
             android:id="@+id/title"
-            android:textAppearance="?textAppearanceLabelLarge"
-            android:textColor="?android:textColorSecondary"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:paddingHorizontal="16dp"
-            android:paddingVertical="8dp"
             android:layout_weight="1"
-            android:layout_gravity="center_vertical"
-            tools:text="Title" />
+            android:paddingStart="12dp"
+            android:paddingEnd="8dp"
+            android:paddingVertical="10dp"
+            android:textAlignment="viewStart"
+            android:textAppearance="?textAppearanceLabelLarge"
+            android:textColor="@color/download_queue_secondary"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            tools:text="Source (12)" />
 
         <ImageView
             android:id="@+id/reorder"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="start"
-            android:paddingStart="20dp"
-            android:paddingEnd="10dp"
-            android:paddingVertical="8dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/reorder"
             android:scaleType="center"
             app:srcCompat="@drawable/ic_drag_handle_24dp"
-            app:tint="?attr/colorOnBackground"
-            tools:ignore="ContentDescription" />
-
+            app:tint="@color/download_queue_secondary" />
     </LinearLayout>
-
 </com.google.android.material.card.MaterialCardView>

@@ -16,6 +16,8 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
+            android:paddingStart="@dimen/oboro_gutter"
+            android:paddingEnd="@dimen/oboro_gutter"
             tools:listitem="@layout/source_header_item" />
 
     </FrameLayout>

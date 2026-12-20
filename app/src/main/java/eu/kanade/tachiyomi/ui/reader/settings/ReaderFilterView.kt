@@ -8,7 +8,6 @@ import android.view.Window
 import android.view.WindowManager
 import androidx.annotation.ColorInt
 import eu.kanade.tachiyomi.databinding.ReaderColorFilterBinding
-import eu.kanade.tachiyomi.ui.reader.ReaderActivity
 import eu.kanade.tachiyomi.util.bindToPreference
 import eu.kanade.tachiyomi.widget.BaseReaderSettingsView
 import kotlinx.coroutines.flow.launchIn
@@ -25,7 +24,7 @@ class ReaderFilterView @JvmOverloads constructor(context: Context, attrs: Attrib
 
     override fun inflateBinding() = ReaderColorFilterBinding.bind(this)
     override fun initGeneralPreferences() {
-        activity = context as? ReaderActivity ?: return
+        activity = context.readerActivity()
         preferences.colorFilter().changes()
             .onEach { setColorFilter(it) }
             .launchIn(activity.scope)

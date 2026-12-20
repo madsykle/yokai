@@ -1,9 +1,15 @@
 package eu.kanade.tachiyomi.ui.reader.settings
 
 import android.animation.ValueAnimator
+import android.content.Context
+import android.content.ContextWrapper
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
+import android.widget.TextView
+import androidx.appcompat.view.ContextThemeWrapper
 import androidx.core.content.ContextCompat
+import androidx.core.view.descendants
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import com.google.android.material.tabs.TabLayout
@@ -21,22 +27,29 @@ import eu.kanade.tachiyomi.util.view.expand
 import eu.kanade.tachiyomi.util.view.isCollapsed
 import eu.kanade.tachiyomi.widget.TabbedBottomSheetDialog
 
+internal fun Context.readerActivity(): ReaderActivity =
+    generateSequence(this) { (it as? ContextWrapper)?.baseContext }
+        .filterIsInstance<ReaderActivity>()
+        .first()
+
 class TabbedReaderSettingsSheet(
     val readerActivity: ReaderActivity,
     showColorFilterSettings: Boolean = false,
 ) : TabbedBottomSheetDialog(readerActivity) {
+    private val settingsContext = ContextThemeWrapper(readerActivity, R.style.ThemeOverlay_Reader_Oboro)
+
     private val generalView: ReaderGeneralView = View.inflate(
-        readerActivity,
+        settingsContext,
         R.layout.reader_general_layout,
         null,
     ) as ReaderGeneralView
     private val pagedView: ReaderPagedView = View.inflate(
-        readerActivity,
+        settingsContext,
         R.layout.reader_paged_layout,
         null,
     ) as ReaderPagedView
     private val filterView: ReaderFilterView = View.inflate(
-        readerActivity,
+        settingsContext,
         R.layout.reader_color_filter,
         null,
     ) as ReaderFilterView
@@ -71,6 +84,31 @@ class TabbedReaderSettingsSheet(
     )
 
     init {
+        binding.root.background = ContextCompat.getDrawable(settingsContext, R.drawable.bottom_sheet_rounded_background)
+        val foreground = ContextCompat.getColor(settingsContext, R.color.md_white_1000)
+        val accent = ContextCompat.getColor(settingsContext, R.color.md_blue_A400)
+        binding.tabs.apply {
+            minimumHeight = 48.dpToPx
+            tabMode = TabLayout.MODE_SCROLLABLE
+            setTabTextColors(ContextCompat.getColor(settingsContext, R.color.md_white_1000_76), accent)
+            setSelectedTabIndicatorColor(accent)
+        }
+        binding.menu.apply {
+            minimumWidth = 48.dpToPx
+            minimumHeight = 48.dpToPx
+            setColorFilter(foreground)
+            contentDescription = context.getString(MR.strings.reader_settings)
+        }
+        // Keep long/localized selections readable without changing the shared spinner widget.
+        getTabViews().forEach { page ->
+            (page as ViewGroup).descendants.filterIsInstance<TextView>().forEach { text ->
+                if (text.id == R.id.detail_view) {
+                    text.maxLines = Int.MAX_VALUE
+                    text.ellipsize = null
+                }
+            }
+        }
+
         generalView.activity = readerActivity
         pagedView.activity = readerActivity
         filterView.activity = readerActivity

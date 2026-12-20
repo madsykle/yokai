@@ -4,6 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/dl_bottom_sheet"
     style="@style/BottomSheetDialogTheme"
+    android:theme="@style/ThemeOverlay.Oboro.DownloadQueue"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bottom_sheet_rounded_background"
@@ -79,7 +80,7 @@
                 android:drawableTint="?actionBarTintColor"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="@string/extensions"
+                android:text="@string/download_queue"
                 android:textColor="?actionBarTintColor"
                 android:textSize="20sp"
                 tools:text="Title Text" />
@@ -97,6 +98,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
+            android:paddingTop="4dp"
             tools:listitem="@layout/download_item" />
 
         <eu.kanade.tachiyomi.widget.EmptyView
@@ -115,7 +117,12 @@
         <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
             android:id="@+id/download_fab"
             style="@style/Theme.Widget.FAB"
+            android:minWidth="48dp"
+            android:minHeight="48dp"
             android:text="@string/resume"
+            android:textColor="@color/download_queue_background"
+            app:backgroundTint="@color/download_queue_accent"
+            app:iconTint="@color/download_queue_background"
             app:icon="@drawable/ic_play_arrow_24dp"/>
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
 </eu.kanade.tachiyomi.ui.download.DownloadBottomSheet>

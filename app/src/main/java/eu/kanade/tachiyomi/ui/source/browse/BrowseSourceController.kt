@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.view.WindowInsetsCompat.Type.ime
 import androidx.core.view.WindowInsetsCompat.Type.systemBars
+import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
@@ -196,6 +197,7 @@ open class BrowseSourceController(bundle: Bundle) :
         // Initialize adapter, scroll listener and recycler views
         adapter = FlexibleAdapter(null, this, false)
         setupRecycler(view)
+        binding.floatingBrowseBar.background = yokai.presentation.theme.GlassMaterial.drawable(view.context, 24f)
 
         if (presenter.sourceFilters.isEmpty() && !presenter.source.supportsLatest) {
             binding.floatingBrowseBar.isVisible = false
@@ -306,6 +308,11 @@ open class BrowseSourceController(bundle: Bundle) :
                     top = (bigToolbarHeight + insets.getInsets(systemBars()).top),
                     bottom = insets.getInsets(systemBars()).bottom,
                 )
+                binding.floatingBrowseBar.doOnLayout { bar ->
+                    val controlsClearance = if (bar.isVisible) bar.height + 16.dpToPx else 0
+                    recycler.updatePadding(bottom = insets.getInsets(systemBars()).bottom + controlsClearance)
+                    binding.emptyView.updatePadding(bottom = insets.getInsets(systemBars()).bottom + controlsClearance)
+                }
             },
         )
         binding.floatingBrowseBar.applyBottomAnimatedInsets(8.dpToPx)

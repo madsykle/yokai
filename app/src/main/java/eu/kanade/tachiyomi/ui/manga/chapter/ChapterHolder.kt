@@ -20,7 +20,6 @@ import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.getResourceColor
 import yokai.i18n.MR
 import yokai.util.lang.getString
-import android.R as AR
 
 class ChapterHolder(
     view: View,
@@ -150,7 +149,7 @@ class ChapterHolder(
         adapter.delegate.accentColor()?.let {
             binding.startView.backgroundTintList = ColorStateList.valueOf(it)
             binding.bookmark.imageTintList = ColorStateList.valueOf(
-                context.getResourceColor(AR.attr.textColorPrimaryInverse),
+                context.getResourceColor(R.attr.colorOnSecondary),
             )
             TextViewCompat.setCompoundDrawableTintList(
                 binding.chapterTitle,

@@ -3,6 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/reader_nav"
+    android:theme="@style/ThemeOverlay.Reader.Oboro"
     android:background="@drawable/chapter_nav"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -27,14 +28,14 @@
         app:trackThickness="3dp"
         android:indeterminate="true"
         android:visibility="gone"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:layout_gravity="center" />
 
     <ImageButton
         android:id="@+id/left_chapter"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:layout_gravity="center"
         android:visibility="visible"
         app:layout_constraintStart_toStartOf="parent"
@@ -58,7 +59,8 @@
 
         <TextView
             android:id="@+id/left_page_text"
-            android:layout_width="32sp"
+            android:layout_width="wrap_content"
+            android:minWidth="32dp"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:gravity="center"
@@ -69,18 +71,19 @@
         <eu.kanade.tachiyomi.ui.reader.ReaderSlider
             android:id="@+id/page_seekbar"
             android:layout_width="0dp"
-            android:layout_height="40dp"
+            android:layout_height="48dp"
             android:layout_weight="1"
             android:maxHeight="?attr/actionBarSize"
             android:minHeight="?attr/actionBarSize"
             android:stepSize="1"
             tools:value="4"
             tools:valueTo="10"
-            tools:ignore="SpeakableTextPresentCheck" />
+            android:contentDescription="@string/show_page_number" />
 
         <TextView
             android:id="@+id/right_page_text"
-            android:layout_width="32sp"
+            android:layout_width="wrap_content"
+            android:minWidth="32dp"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:gravity="center"
@@ -92,8 +95,8 @@
 
     <ImageButton
         android:id="@+id/right_chapter"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:layout_gravity="center"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
@@ -115,8 +118,8 @@
         app:trackThickness="3dp"
         android:indeterminate="true"
         android:visibility="gone"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:layout_gravity="center" />
 
 </eu.kanade.tachiyomi.ui.reader.ReaderNavView>

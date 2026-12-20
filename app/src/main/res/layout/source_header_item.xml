@@ -10,10 +10,12 @@
         style="?textAppearanceBodySmall"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:paddingTop="8dp"
+        android:paddingTop="24dp"
         android:paddingBottom="8dp"
         android:paddingStart="12dp"
         android:paddingEnd="12dp"
+        android:textColor="?android:attr/textColorSecondary"
+        android:textStyle="bold"
         tools:text="Title" />
 
 </FrameLayout>

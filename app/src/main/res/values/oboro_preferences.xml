@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="oboro_settings_personalize">Personalize</string>
+    <string name="oboro_settings_reading">Reading and discovery</string>
+    <string name="oboro_settings_app_data">App and data</string>
+    <string name="oboro_settings_general_summary">Language, start screen and notifications</string>
+    <string name="oboro_settings_appearance_summary">Control transparency</string>
+    <string name="oboro_settings_library_summary">Organization and library updates</string>
+    <string name="oboro_settings_reader_summary">Reading modes, gestures and display</string>
+    <string name="oboro_settings_downloads_summary">Offline chapters and automatic downloads</string>
+    <string name="oboro_settings_browse_summary">Sources, extensions and migration</string>
+    <string name="oboro_settings_tracking_summary">Accounts and reading progress</string>
+    <string name="oboro_settings_data_summary">Backups, storage and cleanup</string>
+    <string name="oboro_settings_security_summary">App lock and privacy</string>
+    <string name="oboro_settings_advanced_summary">Diagnostics and maintenance</string>
+    <string name="oboro_settings_about_summary">Version, updates and credits</string>
+</resources>

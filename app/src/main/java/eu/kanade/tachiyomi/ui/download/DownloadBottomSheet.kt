@@ -19,7 +19,6 @@ import eu.kanade.tachiyomi.data.download.DownloadJob
 import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
 import eu.kanade.tachiyomi.databinding.DownloadBottomSheetBinding
-import eu.kanade.tachiyomi.ui.extension.ExtensionDividerItemDecoration
 import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.ui.recents.RecentsController
 import eu.kanade.tachiyomi.util.chapter.ChapterUtil.Companion.preferredChapterName
@@ -81,7 +80,6 @@ class DownloadBottomSheet @JvmOverloads constructor(
         adapter?.fastScroller = binding.fastScroller
         binding.fastScroller.controller = controller
         binding.dlRecycler.setHasFixedSize(true)
-        binding.dlRecycler.addItemDecoration(ExtensionDividerItemDecoration(context))
         this.controller = controller
         updateDLTitle()
 
@@ -119,6 +117,7 @@ class DownloadBottomSheet @JvmOverloads constructor(
     fun update(isRunning: Boolean) {
         presenter.getItems()
         onQueueStatusChange(isRunning)
+        presenter.downloadQueueState.value.forEach { getHolder(it)?.notifyDownloadedPages() }
         if (binding.downloadFab.isInvisible != presenter.downloadQueueState.value.isEmpty()) {
             binding.downloadFab.isInvisible = presenter.downloadQueueState.value.isEmpty()
         }
@@ -128,10 +127,8 @@ class DownloadBottomSheet @JvmOverloads constructor(
     private fun updateDLTitle() {
         val extCount = presenter.downloadQueueState.value.firstOrNull()
         binding.titleText.text = if (extCount != null) {
-            context.getString(
-                MR.strings.downloading_,
-                extCount.chapter.preferredChapterName(context, extCount.manga, preferences),
-            )
+            val status = context.getString(if (isRunning) MR.strings.downloading else MR.strings.paused)
+            "$status · ${extCount.chapter.preferredChapterName(context, extCount.manga, preferences)}"
         } else {
             ""
         }

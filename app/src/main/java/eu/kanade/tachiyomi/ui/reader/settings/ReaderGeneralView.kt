@@ -6,7 +6,6 @@ import androidx.core.view.isVisible
 import eu.kanade.tachiyomi.data.database.models.orientationType
 import eu.kanade.tachiyomi.data.database.models.readingModeType
 import eu.kanade.tachiyomi.databinding.ReaderGeneralLayoutBinding
-import eu.kanade.tachiyomi.ui.reader.ReaderActivity
 import eu.kanade.tachiyomi.util.bindToPreference
 import eu.kanade.tachiyomi.util.lang.addBetaTag
 import eu.kanade.tachiyomi.util.system.DeviceUtil
@@ -19,9 +18,10 @@ class ReaderGeneralView @JvmOverloads constructor(context: Context, attrs: Attri
     lateinit var sheet: TabbedReaderSettingsSheet
     override fun inflateBinding() = ReaderGeneralLayoutBinding.bind(this)
     override fun initGeneralPreferences() {
+        activity = context.readerActivity()
         binding.viewerSeries.onItemSelectedListener = { position ->
             val readingModeType = ReadingModeType.fromSpinner(position)
-            (context as ReaderActivity).viewModel.setMangaReadingMode(readingModeType.flagValue)
+            activity.viewModel.setMangaReadingMode(readingModeType.flagValue)
 
             val mangaViewer = activity.viewModel.getMangaReadingMode()
             if (mangaViewer == ReadingModeType.LONG_STRIP.flagValue || mangaViewer == ReadingModeType.CONTINUOUS_VERTICAL.flagValue) {
@@ -31,16 +31,16 @@ class ReaderGeneralView @JvmOverloads constructor(context: Context, attrs: Attri
             }
         }
         binding.viewerSeries.setSelection(
-            (context as? ReaderActivity)?.viewModel?.state?.value?.manga?.readingModeType?.let {
+            activity.viewModel.state.value?.manga?.readingModeType?.let {
                 ReadingModeType.fromPreference(it).prefValue
             } ?: 0,
         )
         binding.rotationMode.onItemSelectedListener = { position ->
             val rotationType = OrientationType.fromSpinner(position)
-            (context as ReaderActivity).viewModel.setMangaOrientationType(rotationType.flagValue)
+            activity.viewModel.setMangaOrientationType(rotationType.flagValue)
         }
         binding.rotationMode.setSelection(
-            (context as ReaderActivity).viewModel.manga?.orientationType?.let {
+            activity.viewModel.manga?.orientationType?.let {
                 OrientationType.fromPreference(it).prefValue
             } ?: 0,
         )
@@ -80,6 +80,6 @@ class ReaderGeneralView @JvmOverloads constructor(context: Context, attrs: Attri
 
     private fun updatePrefs() {
         binding.cutoutShort.isVisible =
-            DeviceUtil.hasCutout(context as ReaderActivity).ordinal >= DeviceUtil.CutoutSupport.MODERN.ordinal && preferences.fullscreen().get()
+            DeviceUtil.hasCutout(activity).ordinal >= DeviceUtil.CutoutSupport.MODERN.ordinal && preferences.fullscreen().get()
     }
 }

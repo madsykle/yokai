@@ -40,17 +40,18 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@id/extension_uninstall_button"/>
 
-    <!-- Barra flotante de botones (Popular / Latest / Filter) -->
+    <!-- Catalogue controls stay above the system insets and clear the final result. -->
     <com.google.android.material.floatingtoolbar.FloatingToolbarLayout
         android:id="@+id/floating_browse_bar"
         android:layout_gravity="bottom|center"
         app:layout_behavior="com.google.android.material.behavior.HideViewOnScrollBehavior"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
+        android:layout_marginHorizontal="@dimen/oboro_gutter"
         android:layout_height="wrap_content">
         <com.google.android.material.button.MaterialButtonGroup
             android:id="@+id/buttonGroup"
             style="@style/Widget.Material3Expressive.MaterialButtonGroup.Connected"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content">
             <com.google.android.material.button.MaterialButton
                 style="?attr/materialButtonStyle"
@@ -58,7 +59,12 @@
                 android:text="@string/popular"
                 android:checkable="true"
                 app:icon="@drawable/ic_heart_outline_24dp"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:minWidth="@dimen/oboro_touch_target"
+                android:minHeight="@dimen/oboro_touch_target"
+                android:paddingHorizontal="8dp"
+                android:textAllCaps="false"
                 android:layout_height="wrap_content" />
             <com.google.android.material.button.MaterialButton
                 style="?attr/materialButtonStyle"
@@ -66,7 +72,12 @@
                 android:text="@string/latest"
                 android:checkable="true"
                 app:icon="@drawable/ic_new_releases_outline_24dp"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:minWidth="@dimen/oboro_touch_target"
+                android:minHeight="@dimen/oboro_touch_target"
+                android:paddingHorizontal="8dp"
+                android:textAllCaps="false"
                 android:layout_height="wrap_content" />
             <com.google.android.material.button.MaterialButton
                 style="?attr/materialButtonStyle"
@@ -75,7 +86,12 @@
                 android:checkable="true"
                 app:icon="@drawable/ic_filter_list_24dp"
                 android:visibility="gone"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:minWidth="@dimen/oboro_touch_target"
+                android:minHeight="@dimen/oboro_touch_target"
+                android:paddingHorizontal="8dp"
+                android:textAllCaps="false"
                 android:layout_height="wrap_content" />
         </com.google.android.material.button.MaterialButtonGroup>
 

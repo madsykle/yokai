@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Queue roles share the single Oboro palette. -->
+    <color name="download_queue_background">@color/background</color>
+    <color name="download_queue_surface">@color/dialog</color>
+    <color name="download_queue_text">@color/colorOnSurface</color>
+    <color name="download_queue_secondary">@color/md_white_1000_76</color>
+    <color name="download_queue_accent">@color/primaryTachiyomi</color>
+    <color name="download_queue_error">#FFB4AB</color>
+
+    <style name="ThemeOverlay.Oboro.DownloadQueue" parent="">
+        <item name="background">@color/download_queue_background</item>
+        <item name="colorSurface">@color/download_queue_surface</item>
+        <item name="colorPrimaryVariant">@color/download_queue_surface</item>
+        <item name="colorOnBackground">@color/download_queue_text</item>
+        <item name="colorOnSurface">@color/download_queue_text</item>
+        <item name="colorOnSurfaceVariant">@color/download_queue_secondary</item>
+        <item name="actionBarTintColor">@color/download_queue_text</item>
+        <item name="android:textColorPrimary">@color/download_queue_text</item>
+        <item name="android:textColorSecondary">@color/download_queue_secondary</item>
+        <item name="colorPrimary">@color/download_queue_accent</item>
+        <item name="colorError">@color/download_queue_error</item>
+    </style>
+</resources>
