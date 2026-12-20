@@ -24,18 +24,18 @@
     <color name="tachiyomi_primaryInverse">#0057CE</color>
 
     <!-- Application Colors -->
-    <color name="primaryVariantTachiyomi">#252D3A</color>
+    <color name="primaryVariantTachiyomi">#2C2C2E</color>
     <color name="colorPrimaryInactive">@color/md_white_1000_76</color>
-    <color name="onPrimaryTachiyomi">#071D39</color>
-    <color name="primaryTachiyomi">#85BAFF</color>
-    <color name="primaryInverseTachiyomi">#2c517f</color>
+    <color name="onPrimaryTachiyomi">#00152A</color>
+    <color name="primaryTachiyomi">#409CFF</color>
+    <color name="primaryInverseTachiyomi">#0066CC</color>
     <color name="legacyRippleColor">@color/md_white_1000_20</color>
     <color name="colorOnSurface">@color/md_white_1000</color>
     <color name="colorOnBackground">@color/md_white_1000</color>
 
     <color name="rippleColorTachiyomi">#1F3399FF</color>
-    <color name="secondaryTachiyomi">#85BAFF</color>
-    <color name="secondaryVariantTachiyomi">#cce5ff</color>
+    <color name="secondaryTachiyomi">#409CFF</color>
+    <color name="secondaryVariantTachiyomi">#64B5FF</color>
     <color name="actionModeShadow">@color/md_white_1000_38</color>
 
     <color name="textColorPrimaryInverse">@color/md_black_1000_87</color>
@@ -47,8 +47,8 @@
     <color name="downloadBadgeDayNightInverse">@color/pale_green</color>
     <color name="colorOnDownloadBadgeDayNight">@color/md_white_1000</color>
 
-    <color name="background">#111722</color>
-    <color name="dialog">#1D2532</color>
+    <color name="background">#000000</color>
+    <color name="dialog">#1C1C1E</color>
     <color name="gray_button">#BFBFBF</color>
 
     <!-- Chocolate Strawberries Theme -->
