@@ -49,6 +49,11 @@ jobs:
           mkdir -p ~/.gradle
           cp .github/runner-files/ci-gradle.properties ~/.gradle/gradle.properties
           echo "OBORO_VERSION_CODE=$((1000000000 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+      - name: Check navigation, manga and reader layouts
+        run: |
+          python3 -I app/src/test/navigation_layout_check.py
+          python3 -I app/src/test/manga_details_layout_check.py
+          python3 -I app/src/main/java/eu/kanade/tachiyomi/ui/reader/settings/check_reader_ui.py
       - name: Check APK delivery logic
         run: bash .github/runner-files/test-apk-delivery.sh
       - name: Build unsigned multilingual release and run tests
