@@ -15,6 +15,8 @@ import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.databinding.DownloadButtonBinding
 import eu.kanade.tachiyomi.util.system.getResourceColor
+import yokai.i18n.MR
+import yokai.util.lang.getString
 
 class DownloadButton @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) :
     FrameLayout(context, attrs) {
@@ -64,6 +66,16 @@ class DownloadButton @JvmOverloads constructor(context: Context, attrs: Attribut
     }
 
     fun setDownloadStatus(state: Download.State, progress: Int = 0, animated: Boolean = false) {
+        contentDescription = context.getString(
+            when (state) {
+                Download.State.CHECKED -> MR.strings.selected
+                Download.State.NOT_DOWNLOADED -> MR.strings.download
+                Download.State.QUEUE -> MR.strings.pending
+                Download.State.DOWNLOADING -> MR.strings.downloading
+                Download.State.DOWNLOADED -> MR.strings.downloaded
+                Download.State.ERROR -> MR.strings.download_error
+            },
+        )
         if (state != Download.State.DOWNLOADING) {
             iconAnimation?.cancel()
             binding.downloadIcon.alpha = 1f
