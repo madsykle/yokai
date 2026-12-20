@@ -10,10 +10,7 @@ import eu.kanade.tachiyomi.ui.security.SecureActivityDelegate
 import eu.kanade.tachiyomi.util.system.getThemeWithExtras
 import eu.kanade.tachiyomi.util.system.setLocaleByAppCompat
 import eu.kanade.tachiyomi.util.system.setThemeByPref
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 import uy.kohesive.injekt.injectLazy
-import yokai.domain.SplashState
 
 abstract class BaseActivity<VB : ViewBinding> : AppCompatActivity() {
 
@@ -22,7 +19,6 @@ abstract class BaseActivity<VB : ViewBinding> : AppCompatActivity() {
     val isBindingInitialized get() = this::binding.isInitialized
 
     private var updatedTheme: Resources.Theme? = null
-    internal val splashState: SplashState = Injekt.get()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         setLocaleByAppCompat()

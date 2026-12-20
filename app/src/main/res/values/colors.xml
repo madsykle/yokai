@@ -29,7 +29,6 @@
     <color name="primaryTachiyomi">#0865D4</color>
     <color name="onPrimaryTachiyomi">@color/md_white_1000</color>
     <color name="primaryInverseTachiyomi">#78bcff</color>
-    <color name="splashBackground">@color/yokai_background</color>
     <color name="secondaryTachiyomi">#0865D4</color>
     <color name="rippleColorTachiyomi">#1F2979FF</color>
     <color name="secondaryVariantTachiyomi">#0d2f68</color>
@@ -57,7 +56,6 @@
 
     <color name="background">#F2F4F8</color>
     <color name="dialog">#FFFFFF</color>
-    <color name="splashIcon">@color/md_black_1000</color>
     <color name="colorOnSurface">#182132</color>
     <color name="colorOnBackground">#182132</color>
     <color name="downloadBadgeDayNight">@color/download_badge</color>

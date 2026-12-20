@@ -82,7 +82,6 @@ import eu.kanade.tachiyomi.util.view.isControllerVisible
 import eu.kanade.tachiyomi.util.view.isExpanded
 import eu.kanade.tachiyomi.util.view.isHidden
 import eu.kanade.tachiyomi.util.view.moveRecyclerViewUp
-import eu.kanade.tachiyomi.util.view.onAnimationsFinished
 import eu.kanade.tachiyomi.util.view.scrollViewWith
 import eu.kanade.tachiyomi.util.view.setAction
 import eu.kanade.tachiyomi.util.view.setOnQueryTextChangeListener
@@ -92,6 +91,7 @@ import eu.kanade.tachiyomi.util.view.smoothScrollToTop
 import eu.kanade.tachiyomi.util.view.snack
 import eu.kanade.tachiyomi.util.view.updateGradiantBGRadius
 import eu.kanade.tachiyomi.util.view.withFadeTransaction
+import eu.kanade.tachiyomi.widget.EmptyView
 import eu.kanade.tachiyomi.widget.LinearLayoutManagerAccurateOffset
 import java.util.Locale
 import kotlin.math.max
@@ -190,9 +190,6 @@ class RecentsController(bundle: Bundle? = null) :
         binding.recycler.setHasFixedSize(true)
         binding.recycler.recycledViewPool.setMaxRecycledViews(0, 0)
         binding.recycler.addItemDecoration(RecentMangaDivider(view.context))
-        binding.recycler.onAnimationsFinished {
-            (activity as? MainActivity)?.splashState?.ready = true
-        }
         adapter.isSwipeEnabled = true
         adapter.itemTouchHelperCallback.setSwipeFlags(
             if (view.resources.isLTR) ItemTouchHelper.LEFT else ItemTouchHelper.RIGHT,
@@ -621,6 +618,17 @@ class RecentsController(bundle: Bundle? = null) :
                         RecentsViewType.History -> MR.strings.no_recently_read_manga
                         else -> MR.strings.no_recent_read_updated_manga
                     }
+                },
+                actions = if (isSearching()) {
+                    emptyList()
+                } else {
+                    listOf(
+                        EmptyView.Action(MR.strings.library) {
+                            activityBinding?.let { main ->
+                                (main.bottomNav ?: main.sideNav)?.selectedItemId = R.id.nav_library
+                            }
+                        },
+                    )
                 },
             )
         } else {

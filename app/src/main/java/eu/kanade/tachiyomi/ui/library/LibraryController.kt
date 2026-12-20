@@ -1184,7 +1184,6 @@ open class LibraryController(
         singleCategory = presenter.categories.size <= 1
 
         binding.progress.isVisible = false
-        (activity as? MainActivity)?.splashState?.ready = true
 
         if (!freshStart) {
             justStarted = false
