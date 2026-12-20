@@ -50,6 +50,7 @@ class SettingsMainController : SettingsLegacyController(), FloatingSearchInterfa
             preference {
                 iconRes = R.drawable.ic_tune_24dp
                 iconTint = tintColor
+                widgetLayoutResource = R.layout.oboro_disclosure
                 titleRes = MR.strings.general
                 summary = context.getString(R.string.oboro_settings_general_summary)
                 onClick { navigateTo(SettingsGeneralController()) }
@@ -57,6 +58,7 @@ class SettingsMainController : SettingsLegacyController(), FloatingSearchInterfa
             preference {
                 iconRes = R.drawable.ic_appearance_outline_24dp
                 iconTint = tintColor
+                widgetLayoutResource = R.layout.oboro_disclosure
                 titleRes = MR.strings.appearance
                 summary = context.getString(R.string.oboro_settings_appearance_summary)
                 onClick { navigateTo(SettingsAppearanceController()) }
@@ -68,6 +70,7 @@ class SettingsMainController : SettingsLegacyController(), FloatingSearchInterfa
             preference {
                 iconRes = R.drawable.ic_library_outline_24dp
                 iconTint = tintColor
+                widgetLayoutResource = R.layout.oboro_disclosure
                 titleRes = MR.strings.library
                 summary = context.getString(R.string.oboro_settings_library_summary)
                 onClick { navigateTo(SettingsLibraryController()) }
@@ -75,6 +78,7 @@ class SettingsMainController : SettingsLegacyController(), FloatingSearchInterfa
             preference {
                 iconRes = R.drawable.ic_read_outline_24dp
                 iconTint = tintColor
+                widgetLayoutResource = R.layout.oboro_disclosure
                 titleRes = MR.strings.reader
                 summary = context.getString(R.string.oboro_settings_reader_summary)
                 onClick { navigateTo(SettingsReaderController()) }
@@ -82,6 +86,7 @@ class SettingsMainController : SettingsLegacyController(), FloatingSearchInterfa
             preference {
                 iconRes = R.drawable.ic_file_download_24dp
                 iconTint = tintColor
+                widgetLayoutResource = R.layout.oboro_disclosure
                 titleRes = MR.strings.downloads
                 summary = context.getString(R.string.oboro_settings_downloads_summary)
                 onClick { navigateTo(SettingsDownloadController()) }
@@ -89,6 +94,7 @@ class SettingsMainController : SettingsLegacyController(), FloatingSearchInterfa
             preference {
                 iconRes = R.drawable.ic_browse_outline_24dp
                 iconTint = tintColor
+                widgetLayoutResource = R.layout.oboro_disclosure
                 titleRes = MR.strings.browse
                 summary = context.getString(R.string.oboro_settings_browse_summary)
                 onClick { navigateTo(SettingsBrowseController()) }
@@ -96,6 +102,7 @@ class SettingsMainController : SettingsLegacyController(), FloatingSearchInterfa
             preference {
                 iconRes = R.drawable.ic_sync_24dp
                 iconTint = tintColor
+                widgetLayoutResource = R.layout.oboro_disclosure
                 titleRes = MR.strings.tracking
                 summary = context.getString(R.string.oboro_settings_tracking_summary)
                 onClick { navigateTo(SettingsTrackingController()) }
@@ -107,6 +114,7 @@ class SettingsMainController : SettingsLegacyController(), FloatingSearchInterfa
             preferenceLongClickable {
                 iconRes = R.drawable.ic_storage_24dp
                 iconTint = tintColor
+                widgetLayoutResource = R.layout.oboro_disclosure
                 titleRes = MR.strings.data_and_storage
                 summary = context.getString(R.string.oboro_settings_data_summary)
                 onClick { navigateTo(SettingsDataController()) }
@@ -118,6 +126,7 @@ class SettingsMainController : SettingsLegacyController(), FloatingSearchInterfa
             preference {
                 iconRes = R.drawable.ic_security_24dp
                 iconTint = tintColor
+                widgetLayoutResource = R.layout.oboro_disclosure
                 titleRes = MR.strings.security
                 summary = context.getString(R.string.oboro_settings_security_summary)
                 onClick { navigateTo(SettingsSecurityController()) }
@@ -125,6 +134,7 @@ class SettingsMainController : SettingsLegacyController(), FloatingSearchInterfa
             preferenceLongClickable {
                 iconRes = R.drawable.ic_code_24dp
                 iconTint = tintColor
+                widgetLayoutResource = R.layout.oboro_disclosure
                 titleRes = MR.strings.advanced
                 summary = context.getString(R.string.oboro_settings_advanced_summary)
                 onClick { navigateTo(SettingsAdvancedLegacyController()) }
@@ -136,6 +146,7 @@ class SettingsMainController : SettingsLegacyController(), FloatingSearchInterfa
             preference {
                 iconRes = R.drawable.ic_info_outline_24dp
                 iconTint = tintColor
+                widgetLayoutResource = R.layout.oboro_disclosure
                 titleRes = MR.strings.about
                 summary = context.getString(R.string.oboro_settings_about_summary)
                 onClick { navigateTo(AboutController()) }

@@ -13,6 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -82,31 +83,28 @@ fun EmptyScreen(
 
 @Composable
 private fun EmptyScreenActions(actions: List<EmptyView.Action>, isTablet: Boolean) {
-    if (isTablet) {
-        FlowRow {
-            actions.forEach { action ->
-                TextButton(onClick = { action.listener() }) {
-                    Text(
-                        text = stringResource(action.resId),
-                        fontSize = 14.sp,
-                    )
+    @Composable
+    fun ActionButtons() {
+        actions.forEach { action ->
+            val label = stringResource(action.resId)
+            if (action.resId == MR.strings.browse || action.resId == MR.strings.library) {
+                Button(onClick = action.listener) {
+                    Text(text = label, fontSize = 15.sp)
+                }
+            } else {
+                TextButton(onClick = action.listener) {
+                    Text(text = label, fontSize = 14.sp)
                 }
             }
         }
+    }
+    if (isTablet) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { ActionButtons() }
     } else {
         Column(
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            actions.forEach { action ->
-                TextButton(onClick = { action.listener() }) {
-                    Text(
-                        text = stringResource(action.resId),
-                        fontSize = 14.sp,
-                    )
-                }
-            }
-        }
+        ) { ActionButtons() }
     }
 }
 

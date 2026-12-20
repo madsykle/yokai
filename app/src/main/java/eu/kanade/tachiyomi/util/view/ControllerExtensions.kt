@@ -736,10 +736,10 @@ fun Controller.setAppBarBG(value: Float, includeTabView: Boolean = false) {
         if (this !is SmallToolbarInterface && activityBinding?.appBar?.useLargeToolbar == true &&
             activityBinding?.appBar?.compactSearchMode != true
         ) {
-            val colorSurface = context.getResourceColor(R.attr.colorSurface)
+            val backdrop = context.getResourceColor(R.attr.background)
             val color = ColorUtils.blendARGB(
-                colorSurface,
-                ColorUtils.setAlphaComponent(colorSurface, 0),
+                backdrop,
+                ColorUtils.setAlphaComponent(backdrop, 0),
                 value,
             )
             activityBinding?.appBar?.backgroundColor = color
@@ -752,7 +752,7 @@ fun Controller.setAppBarBG(value: Float, includeTabView: Boolean = false) {
         }
     } else {
         val color = ColorUtils.blendARGB(
-            context.getResourceColor(R.attr.colorSurface),
+            context.getResourceColor(R.attr.background),
             context.getResourceColor(R.attr.colorPrimaryVariant),
             value,
         )
