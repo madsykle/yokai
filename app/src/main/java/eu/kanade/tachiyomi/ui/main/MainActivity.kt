@@ -494,15 +494,19 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
                 top = systemInsets.top,
             )
             binding.bottomNav?.let { bottomNav ->
-                val gap = 8.dpToPx
-                bottomNav.updatePadding(bottom = systemInsets.bottom + gap)
+                // Keep clearance inside height: sheets and lists reserve bottomNav.height.
+                val clearance = systemInsets.bottom + 12.dpToPx
+                bottomNav.updatePadding(bottom = clearance)
                 bottomNav.backgroundTintList = null
                 bottomNav.background = android.graphics.drawable.InsetDrawable(
                     yokai.presentation.theme.GlassMaterial.drawable(this, 32f),
-                    0, 0, 0, systemInsets.bottom + gap,
+                    0, 0, 0, clearance,
                 )
             }
-            binding.sideNav?.background = yokai.presentation.theme.GlassMaterial.drawable(this, 24f)
+            binding.sideNav?.let { sideNav ->
+                sideNav.backgroundTintList = null
+                sideNav.background = yokai.presentation.theme.GlassMaterial.drawable(this, 24f)
+            }
             binding.sideNav?.updatePadding(
                 left = 0,
                 right = 0,
@@ -516,6 +520,12 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
         }
         // Set this as nav view will try to set its own insets and they're hilariously bad
         ViewCompat.setOnApplyWindowInsetsListener(nav) { _, insets -> insets }
+        binding.bottomNav?.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if (bottom - top != oldBottom - oldTop) {
+                // Initial insets can arrive before nav measurement; refresh sheet/list clearance.
+                ViewCompat.requestApplyInsets(container)
+            }
+        }
 
         savedInstanceState?.getBundle("oboro.rootStates")?.let { states ->
             listOf(R.id.nav_library, R.id.nav_recents, R.id.nav_browse).forEach { id ->
@@ -1322,7 +1332,14 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
         }
     }
 
+    @SuppressLint("RestrictedApi")
     private fun addOrUpdateMenuItem(oldMenuItem: MenuItem, menu: Menu, isVisible: Boolean, currentItemsId: List<Int>, index: Int) {
+        val source = oldMenuItem as? MenuItemImpl
+        val actionPolicy = when {
+            source?.requiresActionButton() == true -> MenuItem.SHOW_AS_ACTION_ALWAYS
+            source?.requestsActionButton() == true -> MenuItem.SHOW_AS_ACTION_IF_ROOM
+            else -> MenuItem.SHOW_AS_ACTION_NEVER
+        }
         if (currentItemsId.contains(oldMenuItem.itemId)) {
             val newItem = menu.findItem(oldMenuItem.itemId) ?: return
             if (newItem.icon != oldMenuItem.icon) {
@@ -1331,6 +1348,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
             if (newItem.isVisible != isVisible) {
                 newItem.isVisible = isVisible
             }
+            newItem.setShowAsAction(actionPolicy)
             updateSubMenu(oldMenuItem, newItem)
             return
         }
@@ -1354,7 +1372,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
         menuItem.icon = oldMenuItem.icon
         menuItem.isChecked = oldMenuItem.isChecked
         updateSubMenu(oldMenuItem, menuItem)
-        menuItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
+        menuItem.setShowAsAction(actionPolicy)
     }
 
     @SuppressLint("RestrictedApi")

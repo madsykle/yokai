@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.util.system
 import android.content.Context
 import android.content.res.Resources
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.core.content.edit
@@ -13,7 +12,6 @@ import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.preference.PreferenceKeys
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
 import eu.kanade.tachiyomi.ui.reader.settings.ReaderBackgroundColor
-import uy.kohesive.injekt.injectLazy
 import android.graphics.Color as AColor
 
 object ThemeUtil {
@@ -44,10 +42,8 @@ object ThemeUtil {
         }
     }
 
-    fun isPitchBlack(context: Context): Boolean {
-        val preferences: PreferencesHelper by injectLazy()
-        return context.isInNightMode() && preferences.themeDarkAmoled().get()
-    }
+    @Suppress("UNUSED_PARAMETER")
+    fun isPitchBlack(context: Context): Boolean = false
 
     fun readerBackgroundColor(theme: Int, default: Int = AColor.WHITE): Int {
         return when (ReaderBackgroundColor.fromPreference(theme)) {
@@ -76,36 +72,11 @@ fun AppCompatActivity.setThemeByPref(preferences: PreferencesHelper) {
     wic.isAppearanceLightNavigationBars = !isDarkMode(preferences)
 }
 
-fun AppCompatActivity.getThemeWithExtras(theme: Resources.Theme, preferences: PreferencesHelper, oldTheme: Resources.Theme?): Resources.Theme {
-    val useAmoled = isDarkMode(preferences) && preferences.themeDarkAmoled().get()
-    if (oldTheme != null && useAmoled) {
-        val array = oldTheme.obtainStyledAttributes(intArrayOf(R.attr.background))
-        val bg = array.getColor(0, 0)
-        if (bg == AColor.BLACK) {
-            return oldTheme
-        }
-    }
-    if (useAmoled) {
-        theme.applyStyle(R.style.ThemeOverlay_Tachiyomi_Amoled, true)
-    }
-    return theme
-}
+@Suppress("UNUSED_PARAMETER")
+fun AppCompatActivity.getThemeWithExtras(theme: Resources.Theme, preferences: PreferencesHelper, oldTheme: Resources.Theme?): Resources.Theme = theme
 
-fun Context.isDarkMode(preferences: PreferencesHelper) =
-    applicationContext.isInNightMode() || preferences.nightMode().get() == AppCompatDelegate.MODE_NIGHT_YES
+@Suppress("UNUSED_PARAMETER")
+fun Context.isDarkMode(preferences: PreferencesHelper) = true
 
-fun Context.getPrefTheme(preferences: PreferencesHelper): Themes {
-    // Using a try catch in case I start to remove themes
-    return try {
-        (
-            if (isDarkMode(preferences) && preferences.nightMode().get() != AppCompatDelegate.MODE_NIGHT_NO) {
-                preferences.darkTheme()
-            } else {
-                preferences.lightTheme()
-            }
-            ).get()
-    } catch (e: Exception) {
-        ThemeUtil.convertNewThemes(preferences.context)
-        getPrefTheme(preferences)
-    }
-}
+@Suppress("UNUSED_PARAMETER")
+fun Context.getPrefTheme(preferences: PreferencesHelper): Themes = Themes.DEFAULT

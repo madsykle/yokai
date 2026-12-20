@@ -13,7 +13,6 @@ import androidx.core.view.ScrollingView
 import androidx.core.view.isGone
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
-import androidx.core.view.marginTop
 import androidx.core.view.updateLayoutParams
 import androidx.core.widget.TextViewCompat
 import androidx.recyclerview.widget.RecyclerView
@@ -220,12 +219,14 @@ class ExpandedAppBarLayout@JvmOverloads constructor(context: Context, attrs: Att
     fun getEstimatedLayout(includeSearchToolbar: Boolean, includeTabs: Boolean, includeLargeToolbar: Boolean, ignoreSearch: Boolean = false): Int {
         val hasLargeToolbar = includeLargeToolbar && useLargeToolbar && (!compactSearchMode || ignoreSearch)
         val appBarHeight = attrToolbarHeight * (if (includeSearchToolbar && hasLargeToolbar) 2 else 1)
-        val widthMeasureSpec = MeasureSpec.makeMeasureSpec(resources.displayMetrics.widthPixels, MeasureSpec.AT_MOST)
+        // Measure the constrained title container so wrapping, icons and font scale match layout.
+        val widthMeasureSpec = MeasureSpec.makeMeasureSpec(
+            (width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels) - paddingLeft - paddingRight,
+            MeasureSpec.EXACTLY,
+        )
         val heightMeasureSpec = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
-        bigTitleView?.measure(widthMeasureSpec, heightMeasureSpec)
-        val textHeight = max(bigTitleView?.height ?: 0, bigTitleView?.measuredHeight ?: 0) +
-            (bigTitleView?.marginTop?.plus(bigView?.paddingBottom ?: 0) ?: 0)
-        return appBarHeight + (if (hasLargeToolbar) textHeight else 0) +
+        bigView?.measure(widthMeasureSpec, heightMeasureSpec)
+        return appBarHeight + (if (hasLargeToolbar) bigView?.measuredHeight ?: 0 else 0) +
             if (includeTabs) 48.dpToPx else 0
     }
 

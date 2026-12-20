@@ -10,31 +10,36 @@ import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.core.content.getSystemService
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import dev.icerock.moko.resources.compose.stringResource
+import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.util.system.isShizukuInstalled
 import yokai.i18n.MR
-import yokai.presentation.component.Gap
-import yokai.presentation.theme.Size
 
 internal class PermissionStep : OnboardingStep {
 
@@ -70,9 +75,7 @@ internal class PermissionStep : OnboardingStep {
                 .isIgnoringBatteryOptimizations(context.packageName)
         }
 
-        Column(
-            modifier = Modifier.padding(vertical = Size.medium),
-        ) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SectionHeader(stringResource(MR.strings.onboarding_permission_type_required))
 
             PermissionItem(
@@ -92,15 +95,13 @@ internal class PermissionStep : OnboardingStep {
                 },
             )
 
-            Gap(Size.medium)
-
             SectionHeader(stringResource(MR.strings.onboarding_permission_type_optional))
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 val permissionRequester =
                     rememberLauncherForActivityResult(
                         contract = ActivityResultContracts.RequestPermission(),
-                        onResult = { /* No-op, handled on resume */ },
+                        onResult = { notificationGranted = it },
                     )
                 PermissionItem(
                     title = stringResource(MR.strings.onboarding_permission_notifications),
@@ -137,8 +138,9 @@ internal class PermissionStep : OnboardingStep {
     ) {
         Text(
             text = text,
-            style = MaterialTheme.typography.titleLarge,
-            modifier = modifier.padding(horizontal = Size.medium),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = modifier.padding(top = 8.dp, start = 4.dp),
         )
     }
 
@@ -150,27 +152,44 @@ internal class PermissionStep : OnboardingStep {
         modifier: Modifier = Modifier,
         onButtonClick: () -> Unit,
     ) {
-        ListItem(
-            modifier = modifier,
-            headlineContent = { Text(text = title) },
-            supportingContent = { Text(text = subtitle) },
-            trailingContent = {
-                OutlinedButton(
-                    enabled = !granted,
-                    onClick = onButtonClick,
-                ) {
-                    if (granted) {
+        Surface(
+            modifier = modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+            color = MaterialTheme.colorScheme.surfaceContainer,
+        ) {
+            Column(
+                modifier = Modifier.padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Text(text = title, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (granted) {
+                    Row(
+                        modifier = Modifier.heightIn(min = 48.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         Icon(
                             imageVector = Icons.Default.Check,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                         )
-                    } else {
+                        Text(stringResource(R.string.onboarding_permission_granted))
+                    }
+                } else {
+                    OutlinedButton(
+                        modifier = Modifier.heightIn(min = 48.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        onClick = onButtonClick,
+                    ) {
                         Text(stringResource(MR.strings.onboarding_permission_action_grant))
                     }
                 }
-            },
-            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        )
+            }
+        }
     }
 }

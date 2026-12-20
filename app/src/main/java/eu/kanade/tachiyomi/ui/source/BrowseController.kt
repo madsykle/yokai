@@ -155,9 +155,7 @@ class BrowseController :
                 binding.sourceRecycler.updatePaddingRelative(
                     bottom = (activityBinding?.bottomNav?.height ?: it.getBottomGestureInsets()) + 58.spToPx,
                 )
-                if (activityBinding?.bottomNav == null) {
-                    setBottomPadding()
-                }
+                setBottomPadding()
                 deviceRadius = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     val wInsets = it.toWindowInsets()
                     val lCorner = wInsets?.getRoundedCorner(RoundedCorner.POSITION_TOP_LEFT)

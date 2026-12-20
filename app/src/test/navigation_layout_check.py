@@ -1,0 +1,29 @@
+"""Static resource check; run with python -I app/src/test/navigation_layout_check.py."""
+from pathlib import Path
+import xml.etree.ElementTree as ET
+
+res = Path(__file__).resolve().parents[2] / "src/main/res"
+android = "{http://schemas.android.com/apk/res/android}"
+app = "{http://schemas.android.com/apk/res-auto}"
+
+
+def navigation(layout, view_id):
+    return next(
+        view for view in ET.parse(res / layout).iter()
+        if view.get(android + "id") == "@+id/" + view_id
+    )
+
+
+phone = navigation("layout/main_activity.xml", "bottom_nav")
+assert phone.get(android + "layout_height") == "wrap_content", "Allow enlarged labels to grow"
+assert phone.get(android + "layout_marginStart") == "12dp"
+assert phone.get(android + "layout_marginEnd") == "12dp"
+assert phone.get(android + "layout_marginBottom") is None, "Safe-area clearance belongs inside measured height"
+assert phone.get(android + "paddingTop") == "0dp", "Avoid a second outer frame around native item padding"
+assert phone.get(app + "labelVisibilityMode") == "labeled"
+assert phone.get(app + "menu") == "@menu/bottom_navigation"
+
+rail = navigation("layout-w720dp/main_activity.xml", "side_nav")
+assert rail.get(app + "menu") == phone.get(app + "menu")
+assert rail.get(app + "labelVisibilityMode") == "labeled"
+print("Navigation resource contracts passed")

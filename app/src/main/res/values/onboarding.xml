@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_step">Step %1$d of %2$d</string>
+    <string name="onboarding_storage_title">A home for your library</string>
+    <string name="onboarding_storage_summary">Choose a dedicated folder for downloads, backups, and other app files.</string>
+    <string name="onboarding_selected_folder">Selected folder</string>
+    <string name="onboarding_storage_required">Select a folder to continue.</string>
+    <string name="onboarding_permissions_title">Permissions</string>
+    <string name="onboarding_permissions_summary">Allow extension installation to add sources. Notifications and background battery access are optional.</string>
+    <string name="onboarding_continue">Continue</string>
+    <string name="onboarding_done">Done</string>
+    <string name="onboarding_permission_granted">Allowed</string>
+</resources>

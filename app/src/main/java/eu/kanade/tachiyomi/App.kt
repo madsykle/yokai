@@ -134,9 +134,7 @@ open class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.F
         setupNotificationChannels()
 
         MangaCoverMetadata.load()
-        preferences.nightMode().changes()
-            .onEach { AppCompatDelegate.setDefaultNightMode(it) }
-            .launchIn(scope)
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
 
         basePreferences.hardwareBitmapThreshold().let { preference ->
             if (!preference.isSet()) preference.set(GLUtil.DEVICE_TEXTURE_LIMIT)

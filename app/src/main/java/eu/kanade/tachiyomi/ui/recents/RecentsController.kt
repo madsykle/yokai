@@ -1021,6 +1021,7 @@ class RecentsController(bundle: Bundle? = null) :
                     (presenter.viewType.mainValue - 1).coerceIn(0, 2),
                 )
                 displaySheet?.show()
+                return true
             }
         }
         return super.onOptionsItemSelected(item)

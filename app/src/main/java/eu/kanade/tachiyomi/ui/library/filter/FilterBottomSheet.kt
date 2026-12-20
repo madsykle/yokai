@@ -259,7 +259,7 @@ class FilterBottomSheet @JvmOverloads constructor(context: Context, attrs: Attri
     private fun stateChanged(state: Int) {
         controller?.updateHopperY()
         if (state == BottomSheetBehavior.STATE_COLLAPSED) {
-            libraryRecycler?.updatePaddingRelative(bottom = sheetBehavior?.peekHeight ?: 0 + 10.dpToPx + bottomBarHeight)
+            libraryRecycler?.updatePaddingRelative(bottom = (sheetBehavior?.peekHeight ?: bottomBarHeight) + 10.dpToPx)
         }
         if (state == BottomSheetBehavior.STATE_EXPANDED) {
             binding.pill.alpha = 0f
@@ -278,16 +278,17 @@ class FilterBottomSheet @JvmOverloads constructor(context: Context, attrs: Attri
     }
 
     fun updateRootPadding(progress: Float? = null) {
-        val minHeight = sheetBehavior?.peekHeight ?: 0
+        val minHeight = sheetBehavior?.peekHeight ?: bottomBarHeight
         val maxHeight = height
         val trueProgress = progress
             ?: if (sheetBehavior.isExpanded()) 1f else 0f
         val percent = (trueProgress * 100).roundToInt()
         val value = (percent * (maxHeight - minHeight) / 100) + minHeight
         if (trueProgress >= 0) {
-            libraryRecycler?.updatePaddingRelative(bottom = value + 10.dpToPx + bottomBarHeight)
+            libraryRecycler?.updatePaddingRelative(bottom = value + 10.dpToPx)
         } else {
-            libraryRecycler?.updatePaddingRelative(bottom = (minHeight * (1 + trueProgress)).toInt() + bottomBarHeight)
+            val visibleSheet = ((minHeight - bottomBarHeight).coerceAtLeast(0) * (1 + trueProgress)).toInt()
+            libraryRecycler?.updatePaddingRelative(bottom = visibleSheet + 10.dpToPx + bottomBarHeight)
         }
     }
 

@@ -2,9 +2,14 @@ package yokai.presentation.theme
 
 import android.content.Context
 import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
+import android.graphics.drawable.ShapeDrawable
+import android.graphics.drawable.shapes.RoundRectShape
 import androidx.annotation.ColorInt
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -38,22 +43,38 @@ object GlassMaterial {
         }
         if (solid) return base
 
-        // ponytail: simulated refraction only; add backdrop sampling only with a profiled supported source.
+        // ponytail: tint and directional light only; revisit blur only with profiled native backdrop support.
         val sheen = GradientDrawable(
             GradientDrawable.Orientation.TL_BR,
             intArrayOf(
-                ColorUtils.setAlphaComponent(Color.WHITE, if (dark) 18 else 100),
+                ColorUtils.setAlphaComponent(Color.WHITE, if (dark) 14 else 64),
                 Color.TRANSPARENT,
-                ColorUtils.setAlphaComponent(Color.BLACK, if (dark) 28 else 8),
+                ColorUtils.setAlphaComponent(Color.BLACK, if (dark) 12 else 5),
             ),
         ).apply { cornerRadius = radius }
-        val rim = GradientDrawable().apply {
-            cornerRadius = radius
-            setColor(Color.TRANSPARENT)
-            setStroke(
-                context.resources.displayMetrics.density.coerceAtLeast(1f).toInt(),
-                ColorUtils.setAlphaComponent(if (dark) Color.WHITE else Color.BLACK, if (dark) 36 else 18),
-            )
+        val edge = context.resources.displayMetrics.density.coerceAtLeast(1f)
+        val rim = ShapeDrawable(
+            RoundRectShape(
+                FloatArray(8) { radius },
+                RectF(edge, edge, edge, edge),
+                FloatArray(8) { (radius - edge).coerceAtLeast(0f) },
+            ),
+        ).apply {
+            shaderFactory = object : ShapeDrawable.ShaderFactory() {
+                override fun resize(width: Int, height: Int): Shader = LinearGradient(
+                    0f,
+                    0f,
+                    width.toFloat().coerceAtLeast(1f),
+                    height.toFloat().coerceAtLeast(1f),
+                    intArrayOf(
+                        ColorUtils.setAlphaComponent(if (dark) Color.WHITE else Color.BLACK, if (dark) 56 else 24),
+                        ColorUtils.setAlphaComponent(if (dark) Color.WHITE else Color.BLACK, if (dark) 10 else 7),
+                        ColorUtils.setAlphaComponent(Color.WHITE, if (dark) 24 else 72),
+                    ),
+                    null,
+                    Shader.TileMode.CLAMP,
+                )
+            }
         }
         return LayerDrawable(arrayOf(base, sheen, rim))
     }
