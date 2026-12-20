@@ -263,8 +263,6 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        val splashScreen = maybeInstallSplashScreen(savedInstanceState)
-
         // Set up shared element transition and disable overlay so views don't show above system bars
         window.requestFeature(Window.FEATURE_ACTIVITY_TRANSITIONS)
         setExitSharedElementCallback(
@@ -495,11 +493,11 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
             )
             binding.bottomNav?.let { bottomNav ->
                 // Keep clearance inside height: sheets and lists reserve bottomNav.height.
-                val clearance = systemInsets.bottom + 12.dpToPx
+                val clearance = systemInsets.bottom + 4.dpToPx
                 bottomNav.updatePadding(bottom = clearance)
                 bottomNav.backgroundTintList = null
                 bottomNav.background = android.graphics.drawable.InsetDrawable(
-                    yokai.presentation.theme.GlassMaterial.drawable(this, 32f),
+                    yokai.presentation.theme.GlassMaterial.drawable(this, 28f, opaque = true),
                     0, 0, 0, clearance,
                 )
             }
@@ -739,8 +737,6 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
         binding.toolbar.navigationIcon = navIcon
         (router.backstack.lastOrNull()?.controller as? BaseLegacyController<*>)?.setTitle()
         (router.backstack.lastOrNull()?.controller as? SettingsLegacyController)?.setTitle()
-
-        splashScreen?.configure()
 
         lifecycleScope.launchIO {
             extensionManager.getExtensionUpdates(true)
