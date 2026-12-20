@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.ui.reader.chapter
 import android.graphics.Typeface
 import android.view.View
 import androidx.core.graphics.drawable.DrawableCompat
+import androidx.core.view.isVisible
 import com.mikepenz.fastadapter.FastAdapter
 import com.mikepenz.fastadapter.items.AbstractItem
 import eu.kanade.tachiyomi.R
@@ -13,6 +14,8 @@ import eu.kanade.tachiyomi.domain.manga.models.Manga
 import eu.kanade.tachiyomi.util.chapter.ChapterUtil
 import eu.kanade.tachiyomi.util.chapter.ChapterUtil.Companion.preferredChapterName
 import uy.kohesive.injekt.injectLazy
+import yokai.i18n.MR
+import yokai.util.lang.getString
 
 class ReaderChapterItem(val chapter: Chapter, val manga: Manga, val isCurrent: Boolean) :
     AbstractItem<ReaderChapterItem.ViewHolder>(),
@@ -44,6 +47,9 @@ class ReaderChapterItem(val chapter: Chapter, val manga: Manga, val isCurrent: B
                 item.preferredChapterName(itemView.context, manga, item.preferences)
 
             val statuses = mutableListOf<String>()
+            if (!item.read && item.last_page_read > 0) {
+                statuses.add(itemView.context.getString(MR.strings.page_, item.last_page_read + 1))
+            }
             ChapterUtil.relativeDate(item)?.let { statuses.add(it) }
             item.scanlator?.takeIf { it.isNotBlank() }?.let { statuses.add(item.scanlator ?: "") }
 
@@ -59,6 +65,9 @@ class ReaderChapterItem(val chapter: Chapter, val manga: Manga, val isCurrent: B
             binding.chapterTitle.setTextColor(chapterColor)
             binding.chapterSubtitle.setTextColor(chapterColor)
 
+            val bookmarkState = if (item.bookmark) MR.strings.bookmarked else MR.strings.not_bookmarked
+            binding.bookmarkButton.contentDescription =
+                "${binding.chapterTitle.text} · ${itemView.context.getString(bookmarkState)}"
             binding.bookmarkImage.setImageResource(
                 if (item.bookmark) {
                     R.drawable.ic_bookmark_24dp
@@ -71,10 +80,13 @@ class ReaderChapterItem(val chapter: Chapter, val manga: Manga, val isCurrent: B
 
             DrawableCompat.setTint(binding.bookmarkImage.drawable, drawableColor)
 
+            binding.chapterSubtitle.isVisible = statuses.isNotEmpty()
             binding.chapterSubtitle.text = statuses.joinToString(" • ")
         }
 
         override fun unbindView(item: ReaderChapterItem) {
+            binding.progress.isVisible = false
+            binding.bookmarkImage.isVisible = true
             binding.chapterTitle.text = null
             binding.chapterSubtitle.text = null
         }

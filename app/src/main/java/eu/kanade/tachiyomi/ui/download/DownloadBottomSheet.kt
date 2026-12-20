@@ -125,13 +125,25 @@ class DownloadBottomSheet @JvmOverloads constructor(
     }
 
     private fun updateDLTitle() {
-        val extCount = presenter.downloadQueueState.value.firstOrNull()
-        binding.titleText.text = if (extCount != null) {
-            val status = context.getString(if (isRunning) MR.strings.downloading else MR.strings.paused)
-            "$status · ${extCount.chapter.preferredChapterName(context, extCount.manga, preferences)}"
+        val queue = presenter.downloadQueueState.value
+        val current = queue.firstOrNull { it.status == Download.State.DOWNLOADING } ?: queue.firstOrNull()
+        val title = if (current != null) {
+            val status = context.getString(
+                when {
+                    current.status == Download.State.ERROR -> MR.strings.download_error
+                    !isRunning -> MR.strings.paused
+                    current.status == Download.State.DOWNLOADING -> MR.strings.downloading
+                    else -> MR.strings.pending
+                },
+            )
+            val total = current.pages?.size ?: 0
+            val progress = if (total > 0) " · ${current.downloadedImages}/$total" else ""
+            val chapter = current.chapter.preferredChapterName(context, current.manga, preferences)
+            "$status$progress · $chapter"
         } else {
             ""
         }
+        if (binding.titleText.text != title) binding.titleText.text = title
     }
 
     /**
@@ -191,6 +203,7 @@ class DownloadBottomSheet @JvmOverloads constructor(
      */
     fun onUpdateDownloadedPages(download: Download) {
         getHolder(download)?.notifyDownloadedPages()
+        updateDLTitle()
     }
 
     /**

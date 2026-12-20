@@ -208,7 +208,7 @@ class ReaderChapterSheet @JvmOverloads constructor(context: Context, attrs: Attr
                 false
             } else {
                 viewModel.toggleRead(item.chapter)
-                refreshList()
+                refreshList(preservePosition = true)
                 true
             }
         }
@@ -230,7 +230,7 @@ class ReaderChapterSheet @JvmOverloads constructor(context: Context, attrs: Attr
                 ) {
                     if (!activity.isLoading && sheetBehavior.isExpanded()) {
                         viewModel.toggleBookmark(item.chapter)
-                        refreshList()
+                        refreshList(preservePosition = true)
                     }
                 }
             },
@@ -269,18 +269,28 @@ class ReaderChapterSheet @JvmOverloads constructor(context: Context, attrs: Attr
         itemView?.progress?.isVisible = false
     }
 
-    fun refreshList() {
+    fun refreshList(preservePosition: Boolean = false) {
         launchUI {
             val chapters = viewModel.getChapters()
 
+            val layout = binding.chapterRecycler.layoutManager as LinearLayoutManager
+            val first = layout.findFirstVisibleItemPosition()
+            val anchor = if (preservePosition) layout.findViewByPosition(first) else null
+            val anchorId = anchor?.let { binding.chapterRecycler.getChildViewHolder(it).itemId }
+            val offset = (anchor?.top ?: 0) - binding.chapterRecycler.paddingTop
             selectedChapterId = chapters.find { it.isCurrent }?.chapter?.id ?: -1L
             itemAdapter.clear()
             itemAdapter.add(chapters)
 
-            (binding.chapterRecycler.layoutManager as LinearLayoutManager).scrollToPositionWithOffset(
-                adapter?.getPosition(viewModel.getCurrentChapter()?.chapter?.id ?: 0L) ?: 0,
-                binding.chapterRecycler.height / 2 - 30.dpToPx,
-            )
+            if (anchor != null && chapters.isNotEmpty()) {
+                val index = chapters.indexOfFirst { it.identifier == anchorId }
+                layout.scrollToPositionWithOffset(if (index >= 0) index else first.coerceIn(chapters.indices), offset)
+            } else {
+                layout.scrollToPositionWithOffset(
+                    (adapter?.getPosition(selectedChapterId) ?: 0).coerceAtLeast(0),
+                    (binding.chapterRecycler.height / 2 - 30.dpToPx).coerceAtLeast(0),
+                )
+            }
         }
     }
 
