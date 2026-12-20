@@ -277,7 +277,17 @@ class FilterBottomSheet @JvmOverloads constructor(context: Context, attrs: Attri
         stateChanged(sheetBehavior.state)
     }
 
+    override fun dispatchDraw(canvas: android.graphics.Canvas) {
+        // The sheet slides under the floating bar. Only draw rows above its reserved inset.
+        val viewport = (parent as? View)?.height ?: height
+        val checkpoint = canvas.save()
+        canvas.clipRect(0, 0, width, (viewport - top - paddingBottom).coerceIn(0, height))
+        super.dispatchDraw(canvas)
+        canvas.restoreToCount(checkpoint)
+    }
+
     fun updateRootPadding(progress: Float? = null) {
+        invalidate()
         val minHeight = sheetBehavior?.peekHeight ?: bottomBarHeight
         val maxHeight = height
         val trueProgress = progress
