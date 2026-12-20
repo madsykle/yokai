@@ -11,6 +11,11 @@
         app:showAsAction="ifRoom|collapseActionView" />
 
     <item
+        android:id="@+id/oboro_downloads"
+        android:title="@string/download_queue"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/display_options"
         android:icon="@drawable/ic_tune_24dp"
         android:title="@string/display_options"

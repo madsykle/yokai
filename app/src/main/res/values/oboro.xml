@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="oboro_material_title">Control appearance</string>
+    <string name="oboro_reduce_transparency">Reduce transparency</string>
+    <string name="oboro_reduce_transparency_summary">Use solid navigation and reader controls for stronger contrast</string>
+    <string name="oboro_strong_tint">Tinted glass</string>
+    <string name="oboro_strong_tint_summary">Give navigation and reader controls a stronger surface tint</string>
+
+    <dimen name="oboro_gutter">16dp</dimen>
+    <dimen name="oboro_panel_radius">16dp</dimen>
+    <dimen name="oboro_sheet_radius">24dp</dimen>
+    <dimen name="oboro_touch_target">48dp</dimen>
+    <dimen name="oboro_large_title">32sp</dimen>
+
+    <style name="ShapeAppearance.Oboro.Panel" parent="ShapeAppearance.Material3.Corner.Medium">
+        <item name="cornerSize">16dp</item>
+    </style>
+    <style name="ShapeAppearance.Oboro.Sheet" parent="ShapeAppearance.Material3.Corner.Large">
+        <item name="cornerSize">24dp</item>
+    </style>
+    <style name="ShapeAppearance.Oboro.Pill" parent="ShapeAppearance.Material3.Corner.Full" />
+    <style name="TextAppearance.Oboro.LargeTitle" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">@dimen/oboro_large_title</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:textColor">?attr/colorOnBackground</item>
+    </style>
+</resources>

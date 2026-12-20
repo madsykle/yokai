@@ -261,6 +261,24 @@ open class LibraryController(
     override val mainRecycler: RecyclerView
         get() = binding.libraryGridRecycler.recycler
     private var staggeredBundle: Parcelable? = null
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString("oboro.query", query)
+        outState.putBoolean("oboro.searchAllCategories", presenter.forceShowAllCategories)
+        outState.putInt("oboro.category", activeCategory)
+        if (isBindingInitialized) saveStaggeredState()
+        outState.putParcelable("oboro.scroll", staggeredBundle)
+        super.onSaveInstanceState(outState)
+    }
+
+    override fun onRestoreInstanceState(savedInstanceState: Bundle) {
+        super.onRestoreInstanceState(savedInstanceState)
+        query = savedInstanceState.getString("oboro.query", "")
+        presenter.forceShowAllCategories = savedInstanceState.getBoolean("oboro.searchAllCategories", false)
+        activeCategory = savedInstanceState.getInt("oboro.category", activeCategory)
+        @Suppress("DEPRECATION")
+        staggeredBundle = savedInstanceState.getParcelable("oboro.scroll")
+    }
+
     private var staggeredObserver: ViewTreeObserver.OnGlobalLayoutListener? = null
     var isPoppingIn = false
     var tempItems: List<LibraryItem>? = null

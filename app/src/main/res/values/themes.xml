@@ -14,11 +14,11 @@
         <item name="colorPrimary">@color/primaryTachiyomi</item>
         <item name="colorPrimaryInverse">@color/primaryInverseTachiyomi</item>
         <item name="colorPrimaryVariant">@color/primaryVariantTachiyomi</item>
-        <item name="colorSurface">@color/background</item> //old colorSecondary
+        <item name="colorSurface">@color/dialog</item>
         <item name="colorSurfaceVariant">?colorPrimaryVariant</item> //old colorSecondary
         <item name="colorOnSurface">@color/colorOnSurface</item> //old colorOnSecondary
         <item name="colorSecondary">@color/secondaryTachiyomi</item> //colorAccent
-        <item name="colorOnSecondary">@color/md_white_1000</item>
+        <item name="colorOnSecondary">@color/onPrimaryTachiyomi</item>
         <item name="colorOnPrimary">@color/onPrimaryTachiyomi</item>
         <item name="colorSecondaryVariant">@color/secondaryVariantTachiyomi</item> // much darker / lighter version of colorSecondary
         <item name="colorPrimaryContainer">@color/primary_container</item>
@@ -56,6 +56,10 @@
         <item name="materialButtonStyle">@style/Widget.Tachiyomi.Button.Primary</item>
         <item name="navigationRailStyle">@style/Widget.Tachiyomi.NavigationRail</item>
         <item name="elevationOverlayEnabled">false</item>
+        <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.Oboro.Panel</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.Oboro.Panel</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.Oboro.Sheet</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.Oboro.Sheet</item>
 
         <!-- Handles RTL Text -->
         <item name="android:textAlignment">gravity</item>

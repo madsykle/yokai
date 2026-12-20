@@ -1,9 +1,13 @@
 package eu.kanade.tachiyomi.data.updater
 
+import android.content.Context
+import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
 import eu.kanade.tachiyomi.network.NetworkHelper
 import io.mockk.mockk
+import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
+import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
@@ -19,6 +23,16 @@ class AppUpdateCheckerTest {
         val preferences = mockk<PreferencesHelper>()
 
         appUpdateChecker = AppUpdateChecker(json, network, preferences)
+    }
+
+    @Test
+    fun `Clone identity and disabled update checks do not touch dependencies`() = runTest {
+        assertTrue(BuildConfig.APPLICATION_ID.startsWith("app.oboro.reader"))
+        assertFalse(BuildConfig.INCLUDE_UPDATER)
+        val context = mockk<Context>()
+        // Strict mocks throw if either path reads preferences, context or network.
+        assertSame(AppUpdateResult.NoNewUpdate, appUpdateChecker.checkForUpdate(context))
+        assertSame(AppUpdateResult.NoNewUpdate, appUpdateChecker.checkForUpdate(context, isUserPrompt = true))
     }
 
     @Test

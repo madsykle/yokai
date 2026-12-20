@@ -117,12 +117,6 @@ class SettingsAdvancedLegacyController : SettingsLegacyController() {
     override fun setupPreferenceScreen(screen: PreferenceScreen) = screen.apply {
         titleMRes = MR.strings.advanced
 
-        switchPreference {
-            bindTo(basePreferences.crashReport())
-            titleMRes = MR.strings.send_crash_report
-            summaryMRes = MR.strings.helps_fix_bugs
-        }
-
         preference {
             key = "dump_crash_logs"
             titleMRes = MR.strings.dump_crash_logs
@@ -392,12 +386,6 @@ class SettingsAdvancedLegacyController : SettingsLegacyController() {
                 summaryMRes = MR.strings.updates_tracking_details
 
                 onClick { LibraryUpdateJob.Companion.startNow(context, target = LibraryUpdateJob.Target.TRACKING) }
-            }
-            if (BuildConfig.FLAVOR == "dev" || BuildConfig.DEBUG) {
-                switchPreference {
-                    bindTo(basePreferences.composeLibrary())
-                    title = context.getString(MR.strings.pref_use_compose_library).addBetaTag(context)
-                }
             }
         }
 

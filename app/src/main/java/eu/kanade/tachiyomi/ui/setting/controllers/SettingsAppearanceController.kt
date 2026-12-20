@@ -34,6 +34,8 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import yokai.domain.base.BasePreferences
 import yokai.i18n.MR
+import eu.kanade.tachiyomi.R
+import yokai.presentation.theme.GlassMaterial
 import yokai.util.lang.getString
 import eu.kanade.tachiyomi.data.preference.PreferenceKeys as Keys
 import eu.kanade.tachiyomi.ui.setting.summaryMRes as summaryRes
@@ -124,6 +126,34 @@ class SettingsAppearanceController : SettingsLegacyController() {
                     } else {
                         themePreference?.fastAdapterDark?.notifyDataSetChanged()
                     }
+                    true
+                }
+            }
+        }
+
+        preferenceCategory {
+            title = context.getString(R.string.oboro_material_title)
+
+            switchPreference {
+                key = GlassMaterial.REDUCE_TRANSPARENCY
+                title = context.getString(R.string.oboro_reduce_transparency)
+                summary = context.getString(R.string.oboro_reduce_transparency_summary)
+                defaultValue = false
+                disableDependentsState = true
+                onChange {
+                    activity?.recreate()
+                    true
+                }
+            }
+            switchPreference {
+                key = GlassMaterial.STRONG_TINT
+                title = context.getString(R.string.oboro_strong_tint)
+                summary = context.getString(R.string.oboro_strong_tint_summary)
+                defaultValue = true
+                dependency = GlassMaterial.REDUCE_TRANSPARENCY
+                disableDependentsState = false
+                onChange {
+                    activity?.recreate()
                     true
                 }
             }

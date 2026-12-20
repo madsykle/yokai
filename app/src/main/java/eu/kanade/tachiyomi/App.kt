@@ -36,8 +36,6 @@ import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.allowRgb565
 import coil3.request.crossfade
 import coil3.util.DebugLogger
-import com.google.firebase.crashlytics.ktx.crashlytics
-import com.google.firebase.ktx.Firebase
 import com.hippo.unifile.UniFile
 import eu.kanade.tachiyomi.appwidget.TachiyomiWidgetManager
 import eu.kanade.tachiyomi.core.preference.Preference
@@ -73,7 +71,8 @@ import org.koin.core.context.startKoin
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import uy.kohesive.injekt.injectLazy
-import yokai.core.CrashlyticsLogWriter
+import eu.kanade.tachiyomi.data.updater.AppUpdateJob
+import eu.kanade.tachiyomi.data.updater.AppDownloadInstallJob
 import yokai.core.RollingUniFileLogWriter
 import yokai.core.di.appModule
 import yokai.core.di.domainModule
@@ -126,15 +125,11 @@ open class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.F
             }
             .launchIn(scope)
 
-        basePreferences.crashReport().changes()
-            .onEach {
-                try {
-                    Firebase.crashlytics.setCrashlyticsCollectionEnabled(it)
-                } catch (e: Exception) {
-                    // Probably already enabled/disabled
-                }
-            }
-            .launchIn(scope)
+        // No clone-owned update channel: cancel persisted upstream work as well.
+        if (!BuildConfig.INCLUDE_UPDATER) {
+            AppUpdateJob.cancelTask(this)
+            AppDownloadInstallJob.stop(this)
+        }
 
         setupNotificationChannels()
 
@@ -171,7 +166,7 @@ open class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.F
                         val pendingIntent = PendingIntent.getBroadcast(
                             this@App,
                             0,
-                            Intent(ACTION_DISABLE_INCOGNITO_MODE),
+                            Intent(ACTION_DISABLE_INCOGNITO_MODE).setPackage(BuildConfig.APPLICATION_ID),
                             PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_IMMUTABLE,
                         )
                         setContentIntent(pendingIntent)
@@ -266,7 +261,7 @@ open class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.F
                     this@App,
                     this,
                     IntentFilter(ACTION_DISABLE_INCOGNITO_MODE),
-                    ContextCompat.RECEIVER_EXPORTED,
+                    ContextCompat.RECEIVER_NOT_EXPORTED,
                 )
                 registered = true
             }
@@ -333,9 +328,8 @@ fun buildLogWritersToAdd(
     logPath: UniFile?,
     isVerbose: Boolean,
 ) = buildList {
-    if (!BuildConfig.DEBUG) add(CrashlyticsLogWriter())
-
- //   if (logPath != null && !BuildConfig.DEBUG) add(RollingUniFileLogWriter(logPath = logPath, isVerbose = isVerbose))
+    // Local diagnostic files only; never send logs to upstream telemetry.
+    if (logPath != null && isVerbose) add(RollingUniFileLogWriter(logPath = logPath, isVerbose = isVerbose))
 }
 
-private const val ACTION_DISABLE_INCOGNITO_MODE = "tachi.action.DISABLE_INCOGNITO_MODE"
+private const val ACTION_DISABLE_INCOGNITO_MODE = "${BuildConfig.APPLICATION_ID}.action.DISABLE_INCOGNITO_MODE"

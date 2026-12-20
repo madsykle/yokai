@@ -10,6 +10,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import co.touchlab.kermit.Logger
+import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.util.system.e
 import eu.kanade.tachiyomi.util.system.notificationManager
@@ -20,6 +21,7 @@ class AppUpdateJob(private val context: Context, workerParams: WorkerParameters)
     CoroutineWorker(context, workerParams) {
 
     override suspend fun doWork(): Result = coroutineScope {
+        if (!BuildConfig.INCLUDE_UPDATER) return@coroutineScope Result.success()
         try {
             AppUpdateChecker().checkForUpdate(context)
             Result.success()
@@ -38,6 +40,10 @@ class AppUpdateJob(private val context: Context, workerParams: WorkerParameters)
         private const val TAG = "UpdateChecker"
 
         fun setupTask(context: Context) {
+            if (!BuildConfig.INCLUDE_UPDATER) {
+                cancelTask(context)
+                return
+            }
             val constraints = Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.CONNECTED)
                 .build()

@@ -60,6 +60,7 @@ import com.bluelinelabs.conductor.Conductor
 import com.bluelinelabs.conductor.Controller
 import com.bluelinelabs.conductor.ControllerChangeHandler
 import com.bluelinelabs.conductor.Router
+import com.bluelinelabs.conductor.changehandler.SimpleSwapChangeHandler
 import com.getkeepsafe.taptargetview.TapTarget
 import com.getkeepsafe.taptargetview.TapTargetView
 import com.google.android.material.badge.BadgeDrawable
@@ -86,7 +87,6 @@ import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
 import eu.kanade.tachiyomi.ui.base.controller.BaseLegacyController
 import eu.kanade.tachiyomi.ui.base.controller.DialogController
 import eu.kanade.tachiyomi.ui.library.LibraryController
-import eu.kanade.tachiyomi.ui.library.compose.LibraryComposeController
 import eu.kanade.tachiyomi.ui.manga.MangaDetailsController
 import eu.kanade.tachiyomi.ui.more.AboutController
 import eu.kanade.tachiyomi.ui.more.OverflowDialog
@@ -157,6 +157,9 @@ import android.R as AR
 open class MainActivity : BaseActivity<MainActivityBinding>() {
 
     protected lateinit var router: Router
+
+    // ponytail: save root UI only; child stacks are deliberately popped before switching tabs.
+    private val rootStates = mutableMapOf<Int, Bundle>()
 
     protected val searchDrawable by lazy { contextCompatDrawable(R.drawable.ic_search_24dp) }
     protected val backDrawable by lazy { contextCompatDrawable(R.drawable.ic_arrow_back_24dp) }
@@ -490,9 +493,16 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
             binding.appBar.updatePadding(
                 top = systemInsets.top,
             )
-            binding.bottomNav?.updatePadding(
-                bottom = systemInsets.bottom,
-            )
+            binding.bottomNav?.let { bottomNav ->
+                val gap = 8.dpToPx
+                bottomNav.updatePadding(bottom = systemInsets.bottom + gap)
+                bottomNav.backgroundTintList = null
+                bottomNav.background = android.graphics.drawable.InsetDrawable(
+                    yokai.presentation.theme.GlassMaterial.drawable(this, 32f),
+                    0, 0, 0, systemInsets.bottom + gap,
+                )
+            }
+            binding.sideNav?.background = yokai.presentation.theme.GlassMaterial.drawable(this, 24f)
             binding.sideNav?.updatePadding(
                 left = 0,
                 right = 0,
@@ -507,6 +517,11 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
         // Set this as nav view will try to set its own insets and they're hilariously bad
         ViewCompat.setOnApplyWindowInsetsListener(nav) { _, insets -> insets }
 
+        savedInstanceState?.getBundle("oboro.rootStates")?.let { states ->
+            listOf(R.id.nav_library, R.id.nav_recents, R.id.nav_browse).forEach { id ->
+                states.getBundle(id.toString())?.let { rootStates[id] = it }
+            }
+        }
         router = Conductor.attachRouter(this, container, savedInstanceState)
 
         arrayOf(binding.toolbar, binding.searchToolbar).forEach { toolbar ->
@@ -537,22 +552,27 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
             continueSwitchingTabs = false
             val currentRoot = router.backstack.firstOrNull()
             if (currentRoot?.tag()?.toIntOrNull() != id) {
-                setRoot(
-                    when (id) {
-                        R.id.nav_library -> if (basePreferences.composeLibrary().get()) LibraryComposeController() else LibraryController()
-                        R.id.nav_recents -> RecentsController()
-                        else -> BrowseController()
-                    },
-                    id,
-                )
-            } else if (currentRoot.tag()?.toIntOrNull() == id) {
-                if (router.backstackSize == 1) {
-                    val controller =
-                        router.getControllerWithTag(id.toString()) as? BottomSheetController
-                    controller?.toggleSheet()
+                currentRoot?.tag()?.toIntOrNull()?.let { rootStates[it] = router.saveRootState() }
+                val state = rootStates.remove(id)
+                if (state != null) {
+                    router.restoreRootState(state)
+                    syncActivityViewWithController(router.backstack.lastOrNull()?.controller)
+                } else {
+                    setRoot(
+                        when (id) {
+                            R.id.nav_library -> LibraryController()
+                            R.id.nav_recents -> RecentsController()
+                            else -> BrowseController()
+                        },
+                        id,
+                    )
                 }
             }
             true
+        }
+        nav.setOnItemReselectedListener {
+            // A tab always leads home; filters and downloads have explicit toolbar actions.
+            if (router.backstackSize > 1) router.popToRoot(SimpleSwapChangeHandler())
         }
 
         if (!router.hasRootController()) {
@@ -1233,8 +1253,21 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
         nav.selectedItemId = id
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBundle(
+            "oboro.rootStates",
+            Bundle().apply { rootStates.forEach { (id, state) -> putBundle(id.toString(), state) } },
+        )
+        super.onSaveInstanceState(outState)
+    }
+
     private fun setRoot(controller: Controller, id: Int) {
-        router.setRoot(controller.withFadeInTransaction().tag(id.toString()))
+        router.setRoot(
+            com.bluelinelabs.conductor.RouterTransaction.with(controller)
+                .pushChangeHandler(SimpleSwapChangeHandler())
+                .popChangeHandler(SimpleSwapChangeHandler())
+                .tag(id.toString()),
+        )
     }
 
     override fun onPreparePanel(featureId: Int, view: View?, menu: Menu): Boolean {
@@ -1625,7 +1658,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
         const val SHORTCUT_READER_SETTINGS = "eu.kanade.tachiyomi.READER_SETTINGS"
         const val SHORTCUT_EXTENSIONS = "eu.kanade.tachiyomi.EXTENSIONS"
 
-        const val INTENT_SEARCH = "eu.kanade.tachiyomi.SEARCH"
+        const val INTENT_SEARCH = "${BuildConfig.APPLICATION_ID}.SEARCH"
         const val INTENT_SEARCH_QUERY = "query"
         const val INTENT_SEARCH_FILTER = "filter"
 

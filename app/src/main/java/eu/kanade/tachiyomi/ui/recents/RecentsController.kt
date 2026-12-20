@@ -142,6 +142,16 @@ class RecentsController(bundle: Bundle? = null) :
             presenter.query = value
         }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString("oboro.query", query)
+        super.onSaveInstanceState(outState)
+    }
+
+    override fun onRestoreInstanceState(savedInstanceState: Bundle) {
+        super.onRestoreInstanceState(savedInstanceState)
+        query = savedInstanceState.getString("oboro.query", "")
+    }
+
     override val mainRecycler: RecyclerView
         get() = binding.recycler
 
@@ -1001,6 +1011,10 @@ class RecentsController(bundle: Bundle? = null) :
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
+            R.id.oboro_downloads -> {
+                toggleSheet()
+                return true
+            }
             R.id.display_options -> {
                 displaySheet = TabbedRecentsOptionsSheet(
                     this,

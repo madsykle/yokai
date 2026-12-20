@@ -75,6 +75,7 @@ class AppDownloadInstallJob(private val context: Context, workerParams: WorkerPa
         }
     }
     override suspend fun doWork(): Result {
+        if (!BuildConfig.INCLUDE_UPDATER) return Result.success()
         val idleRun = inputData.getBoolean(IDLE_RUN, false)
         val url: String
         if (idleRun) {
@@ -254,6 +255,10 @@ class AppDownloadInstallJob(private val context: Context, workerParams: WorkerPa
         private var instance: WeakReference<AppDownloadInstallJob>? = null
 
         fun start(context: Context, url: String?, notifyOnInstall: Boolean, waitUntilIdle: Boolean = false) {
+            if (!BuildConfig.INCLUDE_UPDATER) {
+                stop(context)
+                return
+            }
             val data = Data.Builder()
             data.putString(EXTRA_DOWNLOAD_URL, url)
             data.putBoolean(EXTRA_NOTIFY_ON_INSTALL, notifyOnInstall)

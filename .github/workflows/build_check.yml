@@ -1,67 +1,89 @@
-name: Build PR
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+name: Oboro validation
 
 on:
   pull_request:
-    paths:
-      - '**'
-      - '!**.md'
-      - '!i18n/src/commonMain/moko-resources/**/strings.xml'
-      - '!i18n/src/commonMain/moko-resources/**/plurals.xml'
-      - 'i18n/src/commonMain/moko-resources/base/strings.xml'
-      - 'i18n/src/commonMain/moko-resources/base/plurals.xml'
+    branches: [master, feat/oboro-redesign]
+  workflow_call:
+    inputs:
+      installable:
+        type: boolean
+        default: false
+    secrets:
+      SIGNING_KEY:
+        required: false
+      ALIAS:
+        required: false
+      KEY_STORE_PASSWORD:
+        required: false
+      KEY_PASSWORD:
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: oboro-check-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
-    name: Build app
     runs-on: ubuntu-latest
-
     steps:
-      - name: Clone repo
-        uses: actions/checkout@v7
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
-
-      - name: Setup Android SDK
-        run: |
-          ${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager "build-tools;35.0.0"
-
-      - name: Setup Gradle
-        uses: null2264/actions/gradle-java-setup@240857a3fa6e2667311da86417c637d4f59e8d75
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
-          java: 21
-          distro: temurin
-
-      - name: Copy CI gradle.properties
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@0b6dd653ba04f4f93bf581ec31e66cbd7dcb644d # v4
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+      - name: Install Android SDK components
+        shell: bash
+        run: '"${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0"'
+      - name: Configure Gradle and clone version
+        shell: bash
         run: |
           mkdir -p ~/.gradle
           cp .github/runner-files/ci-gradle.properties ~/.gradle/gradle.properties
-
-      - name: Build the app
-        run: ./gradlew assembleStandardRelease
-
-      - name: Run unit tests
-        run: ./gradlew testReleaseUnitTest testStandardReleaseUnitTest
-
-      - name: Publish test report
-        uses: mikepenz/action-junit-report@v6
-        if: success() || failure()
+          echo "OBORO_VERSION_CODE=$((1000000000 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+      - name: Check APK delivery logic
+        run: bash .github/runner-files/test-apk-delivery.sh
+      - name: Build unsigned multilingual release and run tests
+        run: >-
+          ./gradlew --stacktrace -PoboroVersionCode="$OBORO_VERSION_CODE"
+          :app:assembleStandardRelease :app:testStandardReleaseUnitTest
+          :domain:testReleaseUnitTest :app:lintStandardRelease
+      - name: Verify unsigned PR validation APKs (not installable delivery)
+        if: ${{ !inputs.installable }}
+        env:
+          OBORO_APK_MODE: unsigned
+        run: bash .github/runner-files/apk-delivery.sh
+      - name: Sign and verify installable Oboro APKs
+        if: ${{ inputs.installable && github.event_name != 'pull_request' }}
+        env:
+          OBORO_APK_MODE: signed
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          ALIAS: ${{ secrets.ALIAS }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: bash .github/runner-files/apk-delivery.sh
+      - name: Upload final verified APKs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          include_passed: true
-          detailed_summary: true
-          report_paths: '**/build/test-results/test*/TEST-*.xml'
-
-      - name: Upload R8 APK to artifact
-        uses: actions/upload-artifact@v7
+          name: oboro-${{ inputs.installable && 'signed-installable' || 'unsigned-validation-only' }}-${{ github.run_number }}-${{ github.run_attempt }}
+          path: oboro-artifacts/
+          if-no-files-found: error
+      - name: Upload mapping and test/lint reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: arm64-v8a-${{ github.sha }}
-          path: app/build/outputs/apk/standard/release/app-standard-arm64-v8a-release-unsigned.apk
-
-      - name: Upload R8 mapping
-        uses: actions/upload-artifact@v7
-        with:
-          name: mapping-${{ github.sha }}
-          path: app/build/outputs/mapping/standardRelease
+          name: oboro-reports-${{ github.run_number }}-${{ github.run_attempt }}
+          path: |
+            app/build/outputs/mapping/standardRelease/
+            **/build/reports/tests/
+            **/build/test-results/
+            app/build/reports/lint-results-standardRelease.*
+          if-no-files-found: warn

@@ -1,12 +1,18 @@
 package yokai.presentation.settings
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
@@ -127,8 +133,23 @@ fun PreferenceScreen(
                             PreferenceGroupHeader(title = preference.title)
                         }
                     }
-                    items(preference.preferenceItems) { item ->
-                        PreferenceItem(item = item, highlightKey = highlightKey)
+                    itemsIndexed(preference.preferenceItems) { index, item ->
+                        Box(
+                            Modifier
+                                .padding(horizontal = 16.dp)
+                                .fillMaxWidth()
+                                .background(
+                                    MaterialTheme.colorScheme.surface,
+                                    RoundedCornerShape(
+                                        topStart = if (index == 0) 16.dp else 0.dp,
+                                        topEnd = if (index == 0) 16.dp else 0.dp,
+                                        bottomStart = if (index == preference.preferenceItems.lastIndex) 16.dp else 0.dp,
+                                        bottomEnd = if (index == preference.preferenceItems.lastIndex) 16.dp else 0.dp,
+                                    ),
+                                ),
+                        ) {
+                            PreferenceItem(item = item, highlightKey = highlightKey)
+                        }
                     }
                     item {
                         if (i < items.lastIndex) {

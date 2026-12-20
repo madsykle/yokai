@@ -25,6 +25,9 @@ class AppUpdateChecker(
 ) {
 
     suspend fun checkForUpdate(context: Context, isUserPrompt: Boolean = false, doExtrasAfterNewUpdate: Boolean = true): AppUpdateResult {
+        // The upstream release channel must never offer an APK to this clone.
+        if (!BuildConfig.INCLUDE_UPDATER) return AppUpdateResult.NoNewUpdate
+
         // Limit checks to once a day at most
         if (!isUserPrompt && Date().time < preferences.lastAppCheck().get() + TimeUnit.DAYS.toMillis(1)) {
             return AppUpdateResult.NoNewUpdate

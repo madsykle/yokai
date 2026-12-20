@@ -36,9 +36,9 @@
         android:hardwareAccelerated="true"
         android:usesCleartextTraffic="true"
         android:enableOnBackInvokedCallback="true"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@mipmap/ic_oboro"
         android:supportsRtl="true"
-        android:roundIcon="@mipmap/ic_launcher_round"
+        android:roundIcon="@mipmap/ic_oboro"
         android:label="@string/app_name"
         android:largeHeap="true"
         android:localeConfig="@xml/locales_config"
@@ -75,8 +75,8 @@
             android:targetActivity=".ui.main.MainActivity"
             android:enabled="true"
             android:label="@string/app_name"
-            android:icon="@mipmap/ic_launcher"
-            android:roundIcon="@mipmap/ic_launcher_round"
+            android:icon="@mipmap/ic_oboro"
+            android:roundIcon="@mipmap/ic_oboro"
             android:exported="true">
 
             <intent-filter>
@@ -90,8 +90,8 @@
             android:targetActivity=".ui.main.MainActivity"
             android:enabled="false"
             android:label="@string/app_name"
-            android:icon="@mipmap/ic_launcher"
-            android:roundIcon="@mipmap/ic_launcher_round"
+            android:icon="@mipmap/ic_oboro"
+            android:roundIcon="@mipmap/ic_oboro"
             android:exported="true">
 
             <intent-filter>
@@ -173,7 +173,7 @@
                 <category android:name="android.intent.category.DEFAULT"/>
             </intent-filter>
             <intent-filter>
-                <action android:name="eu.kanade.tachiyomi.SEARCH" />
+                <action android:name="${applicationId}.SEARCH" />
                 <category android:name="android.intent.category.DEFAULT"/>
             </intent-filter>
             <intent-filter>
@@ -262,7 +262,7 @@
 
         <activity
             android:name=".extension.util.ExtensionInstallActivity"
-            android:icon="@mipmap/ic_launcher"
+            android:icon="@mipmap/ic_oboro"
             android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
 
         <activity
@@ -292,6 +292,7 @@
 
         <receiver
             android:name=".data.updater.AppUpdateBroadcast"
+            android:enabled="false"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
@@ -334,7 +335,7 @@
             android:exported="true"
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
 
-        <!-- Loading global exception handler before crashlytics (order: 100) -->
+        <!-- Local exception handler; no remote crash reporting. -->
         <provider
             android:name="eu.kanade.tachiyomi.AppProvider"
             android:authorities="${applicationId}.yokai"

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/oboro_launcher_background" />
+    <foreground android:drawable="@drawable/ic_oboro_foreground" />
+    <monochrome android:drawable="@drawable/ic_oboro_monochrome" />
+</adaptive-icon>

@@ -29,6 +29,7 @@ import yokai.presentation.core.JayAppBarScrollBehavior
 import yokai.presentation.core.JayExpandedTopAppBar
 import yokai.presentation.core.JayTopAppBar
 import yokai.presentation.core.enterAlwaysAppBarScrollBehavior
+import yokai.presentation.theme.glassMaterial
 
 @Composable
 fun YokaiScaffold(
@@ -49,7 +50,6 @@ fun YokaiScaffold(
     val scrollBehaviorOrDefault = scrollBehavior ?: enterAlwaysAppBarScrollBehavior()
     val view = LocalView.current
     val useDarkIcons = MaterialTheme.colorScheme.surface.luminance() > .5
-    val (color, scrolledColor) = getTopAppBarColor(title)
 
     SideEffect {
         val activity  = view.context as Activity
@@ -63,16 +63,17 @@ fun YokaiScaffold(
     Scaffold(
         modifier = modifier.nestedScroll(scrollBehaviorOrDefault.nestedScrollConnection),
         floatingActionButton = fab,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             when (appBarType) {
                 AppBarType.SMALL -> JayTopAppBar(
                     title = {
                         Text(text = title)
                     },
-                    // modifier = Modifier.statusBarsPadding(),
+                    modifier = Modifier.glassMaterial(cornerRadiusDp = 0f),
                     colors = topAppBarColors(
-                        containerColor = color,
-                        scrolledContainerColor = scrolledColor,
+                        containerColor = Color.Transparent,
+                        scrolledContainerColor = Color.Transparent,
                     ),
                     navigationIcon = {
                         ToolTipButton(
@@ -90,10 +91,10 @@ fun YokaiScaffold(
                     title = {
                         Text(text = title)
                     },
-                    // modifier = Modifier.statusBarsPadding(),
+                    modifier = Modifier.glassMaterial(cornerRadiusDp = 0f),
                     colors = topAppBarColors(
-                        containerColor = color,
-                        scrolledContainerColor = scrolledColor,
+                        containerColor = Color.Transparent,
+                        scrolledContainerColor = Color.Transparent,
                     ),
                     navigationIcon = {
                         ToolTipButton(

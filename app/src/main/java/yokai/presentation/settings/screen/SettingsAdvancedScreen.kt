@@ -78,11 +78,6 @@ object SettingsAdvancedScreen : ComposableSettings() {
         val isUpdaterEnabled = BuildConfig.INCLUDE_UPDATER
 
         return buildList {
-            add(Preference.PreferenceItem.SwitchPreference(
-                pref = basePreferences.crashReport(),
-                title = stringResource(MR.strings.send_crash_report),
-                subtitle = stringResource(MR.strings.helps_fix_bugs),
-            ))
             add(getDumpCrashLog())
             add(Preference.PreferenceItem.SwitchPreference(
                 pref = networkPreferences.verboseLogging(),
@@ -393,13 +388,6 @@ object SettingsAdvancedScreen : ComposableSettings() {
                 subtitle = stringResource(MR.strings.updates_tracking_details),
                 onClick = { LibraryUpdateJob.startNow(context, target = LibraryUpdateJob.Target.TRACKING) },
             ))
-            if (BuildConfig.FLAVOR == "dev" || BuildConfig.DEBUG) {
-                add(Preference.PreferenceItem.SwitchPreference(
-                    pref = basePreferences.composeLibrary(),
-                    title = stringResource(MR.strings.pref_use_compose_library),
-                    // FIXME: Add beta tag support to preference item
-                ))
-            }
         }.toPersistentList()
 
         return Preference.PreferenceGroup(
