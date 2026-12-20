@@ -29,7 +29,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.view.ActionMode
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.HeartBroken
+import androidx.compose.material.icons.outlined.AutoStories
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.animation.doOnEnd
 import androidx.core.view.ViewCompat
@@ -405,11 +405,6 @@ open class LibraryController(
         val systemInsets = view?.rootWindowInsetsCompat?.getInsets(systemBars())
         val bottomSheet = binding.filterBottomSheet.filterBottomSheet
         if (bottomBar != null) {
-            bottomSheet.translationY = if (bottomSheet.sheetBehavior.isHidden()) {
-                bottomBar.translationY - bottomBar.height
-            } else {
-                0f
-            }
             val pad = bottomBar.translationY - bottomBar.height
             val padding = max((-pad).toInt(), systemInsets?.bottom ?: 0)
             bottomSheet.updatePaddingRelative(bottom = padding)
@@ -1154,7 +1149,7 @@ open class LibraryController(
             binding.emptyView.hide()
         } else {
             binding.emptyView.show(
-                Icons.Filled.HeartBroken,
+                Icons.Outlined.AutoStories,
                 if (hasActiveFilters) {
                     MR.strings.no_matches_for_filters
                 } else {
@@ -1162,6 +1157,11 @@ open class LibraryController(
                 },
                 if (!hasActiveFilters) {
                     listOf(
+                        EmptyView.Action(MR.strings.browse) {
+                            activityBinding?.let { main ->
+                                (main.bottomNav ?: main.sideNav)?.selectedItemId = R.id.nav_browse
+                            }
+                        },
                         EmptyView.Action(MR.strings.getting_started_guide) {
                             activity?.openInBrowser("https://tachiyomi.org/docs/guides/getting-started#_2-adding-sources")
                         },

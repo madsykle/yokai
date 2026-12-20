@@ -493,11 +493,11 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
             )
             binding.bottomNav?.let { bottomNav ->
                 // Keep clearance inside height: sheets and lists reserve bottomNav.height.
-                val clearance = systemInsets.bottom + 4.dpToPx
+                val clearance = maxOf(systemInsets.bottom + 8.dpToPx, 18.dpToPx)
                 bottomNav.updatePadding(bottom = clearance)
                 bottomNav.backgroundTintList = null
                 bottomNav.background = android.graphics.drawable.InsetDrawable(
-                    yokai.presentation.theme.GlassMaterial.drawable(this, 28f, opaque = true),
+                    yokai.presentation.theme.GlassMaterial.drawable(this, 30f),
                     0, 0, 0, clearance,
                 )
             }

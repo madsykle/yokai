@@ -28,7 +28,7 @@ object GlassMaterial {
     const val REDUCE_TRANSPARENCY = "oboro_reduce_transparency"
     const val STRONG_TINT = "oboro_glass_strong_tint"
 
-    fun drawable(context: Context, cornerRadiusDp: Float = 24f, @ColorInt tint: Int? = null, opaque: Boolean = false): Drawable {
+    fun drawable(context: Context, cornerRadiusDp: Float = 24f, @ColorInt tint: Int? = null): Drawable {
         require(cornerRadiusDp.isFinite() && cornerRadiusDp >= 0f)
         val preferences = PreferenceManager.getDefaultSharedPreferences(context)
         val surface = tint ?: context.getResourceColor(R.attr.colorSurface)
@@ -36,7 +36,7 @@ object GlassMaterial {
         val strong = preferences.getBoolean(STRONG_TINT, true)
         val dark = ColorUtils.calculateLuminance(surface) < 0.5
         val radius = cornerRadiusDp * context.resources.displayMetrics.density
-        val opacity = if (opaque) 255 else glassOpacity(solid, strong)
+        val opacity = glassOpacity(solid, strong)
         val base = GradientDrawable().apply {
             cornerRadius = radius
             setColor(ColorUtils.setAlphaComponent(surface, opacity))
