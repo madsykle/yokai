@@ -33,4 +33,9 @@ for name in ("checkbox", "radio", "tristatebox", "checkedtext"):
     assert row.get(android + "layout_height") == "wrap_content"
     assert int(row.get(android + "maxLines")) >= 2, "Allow translated option labels to wrap"
 
+recent_menu = ET.parse(res / "menu/recents.xml").getroot()
+assert [item.get(android + "id") for item in recent_menu] == ["@+id/action_search", "@+id/action_more"]
+for action in ("download_item", "display_item", "settings_item", "incognito_mode_item"):
+    navigation("layout/tachi_overflow_layout.xml", action)
+assert navigation("layout/library_controller.xml", "category_hopper_frame").get(android + "visibility") == "gone"
 print("Navigation resource contracts passed")

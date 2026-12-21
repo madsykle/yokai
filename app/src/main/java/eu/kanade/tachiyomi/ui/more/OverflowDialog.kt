@@ -1,21 +1,18 @@
 package eu.kanade.tachiyomi.ui.more
 
 import android.app.Dialog
-import android.content.res.ColorStateList
+import androidx.core.view.isVisible
+import eu.kanade.tachiyomi.ui.recents.RecentsController
 import android.graphics.Color
 import android.view.ViewGroup
-import androidx.core.graphics.ColorUtils
 import androidx.core.text.buildSpannedString
 import androidx.core.text.color
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.updateLayoutParams
-import androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat
 import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.R
 import yokai.i18n.MR
 import yokai.util.lang.getString
-import dev.icerock.moko.resources.compose.stringResource
-import eu.kanade.tachiyomi.core.preference.toggle
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
 import eu.kanade.tachiyomi.databinding.TachiOverflowLayoutBinding
 import eu.kanade.tachiyomi.ui.main.MainActivity
@@ -27,7 +24,7 @@ import eu.kanade.tachiyomi.util.system.openInBrowser
 import uy.kohesive.injekt.injectLazy
 import android.R as AR
 
-class OverflowDialog(activity: MainActivity) : Dialog(activity, R.style.OverflowDialogTheme) {
+class OverflowDialog(activity: MainActivity, recents: RecentsController? = null) : Dialog(activity, R.style.OverflowDialogTheme) {
 
     val binding = TachiOverflowLayoutBinding.inflate(activity.layoutInflater, null, false)
     val preferences: PreferencesHelper by injectLazy()
@@ -35,57 +32,23 @@ class OverflowDialog(activity: MainActivity) : Dialog(activity, R.style.Overflow
     init {
         setContentView(binding.root)
 
-        binding.overflowCardView.backgroundTintList = ColorStateList.valueOf(
-            ColorUtils.blendARGB(
-                activity.getResourceColor(R.attr.background),
-                activity.getResourceColor(R.attr.colorSecondary),
-                0.075f,
-            ),
-        )
-        binding.touchOutside.setOnClickListener {
-            cancel()
+        binding.touchOutside.setOnClickListener { cancel() }
+        binding.incognitoModeItem.apply {
+            text = context.getString(MR.strings.incognito_mode).withSubtitle(
+                context, context.getString(MR.strings.pauses_reading_history),
+            )
+            isChecked = preferences.incognitoMode().get()
+            setOnCheckedChangeListener { _, checked -> preferences.incognitoMode().set(checked) }
         }
-        val incogText = context.getString(MR.strings.incognito_mode)
-        with(binding.incognitoModeItem) {
-            val titleText = context.getString(
-                if (preferences.incognitoMode().get()) {
-                    MR.strings.turn_off_
-                } else {
-                    MR.strings.turn_on_
-                },
-                incogText,
-            )
-            val subtitleText = context.getString(MR.strings.pauses_reading_history)
-            text = titleText.withSubtitle(context, subtitleText)
-            setIcon(
-                if (preferences.incognitoMode().get()) {
-                    R.drawable.ic_incognito_24dp
-                } else {
-                    R.drawable.ic_glasses_24dp
-                },
-            )
-            setOnClickListener {
-                preferences.incognitoMode().toggle()
-                val incog = preferences.incognitoMode().get()
-                val newTitle = context.getString(
-                    if (incog) {
-                        MR.strings.turn_off_
-                    } else {
-                        MR.strings.turn_on_
-                    },
-                    incogText,
-                )
-                text = newTitle.withSubtitle(context, subtitleText)
-                val drawable = AnimatedVectorDrawableCompat.create(
-                    context,
-                    if (incog) {
-                        R.drawable.anim_read_to_incog
-                    } else {
-                        R.drawable.anim_incog_to_read
-                    },
-                )
-                setIcon(drawable)
-                (getIcon() as? AnimatedVectorDrawableCompat)?.start()
+        if (recents != null) {
+            binding.recentActions.isVisible = true
+            binding.downloadItem.setOnClickListener {
+                dismiss()
+                recents.toggleSheet()
+            }
+            binding.displayItem.setOnClickListener {
+                dismiss()
+                recents.showDisplayOptions()
             }
         }
         binding.settingsItem.setOnClickListener {

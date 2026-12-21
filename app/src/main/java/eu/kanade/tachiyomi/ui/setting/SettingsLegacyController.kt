@@ -75,11 +75,13 @@ abstract class SettingsLegacyController : PreferenceController(), SettingsContro
                 val gutter = resources.getDimensionPixelSize(R.dimen.oboro_gutter)
                 val category = preference is PreferenceCategory
                 row.minimumHeight = if (category) 0 else resources.getDimensionPixelSize(R.dimen.oboro_touch_target)
+                val compact = preference.layoutResource == R.layout.oboro_option_row
+                val vertical = if (compact) gutter * 3 / 8 else gutter * 5 / 8
                 row.updatePaddingRelative(
                     start = gutter,
                     end = gutter,
-                    top = if (category) gutter else gutter * 5 / 8,
-                    bottom = if (category) gutter / 2 else gutter * 5 / 8,
+                    top = if (category) gutter else vertical,
+                    bottom = if (category) gutter / 2 else vertical,
                 )
                 (holder.findViewById(android.R.id.title) as? TextView)?.apply {
                     isSingleLine = false
@@ -159,6 +161,19 @@ abstract class SettingsLegacyController : PreferenceController(), SettingsContro
         val screen = preferenceManager.createPreferenceScreen(getThemedContext())
         preferenceScreen = screen
         setupPreferenceScreen(screen)
+        val standardLayout = Preference(screen.context).layoutResource
+        fun compactRows(group: PreferenceGroup) {
+            for (index in 0 until group.preferenceCount) {
+                val option = group.getPreference(index)
+                if (option is PreferenceCategory) {
+                    option.layoutResource = R.layout.oboro_section_title
+                } else if (option.layoutResource == standardLayout && option !is androidx.preference.DropDownPreference) {
+                    option.layoutResource = R.layout.oboro_option_row
+                }
+                if (option is PreferenceGroup) compactRows(option)
+            }
+        }
+        compactRows(screen)
     }
 
     abstract fun setupPreferenceScreen(screen: PreferenceScreen): PreferenceScreen

@@ -563,8 +563,13 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
             val currentRoot = router.backstack.firstOrNull()
             if (currentRoot?.tag()?.toIntOrNull() != id) {
                 currentRoot?.tag()?.toIntOrNull()?.let { rootStates[it] = router.saveRootState() }
-                val previous = nav.findViewById<View>(nav.selectedItemId)
-                val next = nav.findViewById<View>(id)
+                // Shared header views outlive each Conductor root, including restored roots.
+                container.animate().cancel()
+                container.translationX = 0f
+                container.alpha = 1f
+                searchBarAnimation?.removeAllListeners()
+                searchBarAnimation?.cancel()
+                showTabBar(false, animate = false)
                 val state = rootStates.remove(id)
                 if (state != null) {
                     router.restoreRootState(state)
@@ -579,15 +584,13 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
                         id,
                     )
                 }
-                if (currentRoot != null && previous != null && next != null && previous.left != next.left &&
-                    android.animation.ValueAnimator.areAnimatorsEnabled()
-                ) {
-                    container.animate().cancel()
-                    container.translationX = (if (next.left > previous.left) 22f else -22f) * resources.displayMetrics.density
-                    container.alpha = 0.76f
-                    container.animate().translationX(0f).alpha(1f).setDuration(210L)
-                        .setInterpolator(android.view.animation.DecelerateInterpolator(1.6f)).start()
-                }
+                val active = router.backstack.lastOrNull()?.controller
+                if (active !is RecentsController) showTabBar(false, animate = false)
+                searchBarAnimation?.removeAllListeners()
+                searchBarAnimation?.cancel()
+                binding.cardFrame.alpha = 1f
+                binding.cardFrame.isVisible = canShowFloatingToolbar(active)
+                invalidateOptionsMenu()
             }
             true
         }
@@ -845,6 +848,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
             (showSearchAnyway || isAppBarVisible)
         ) {
             binding.appBar.background = null
+            searchBarAnimation?.removeAllListeners()
             searchBarAnimation?.cancel()
             if (showSearchBar && !binding.cardFrame.isVisible) {
                 binding.cardFrame.alpha = 0f
@@ -1415,7 +1419,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
             // Initialize option to open catalogue settings.
             R.id.action_more -> {
                 if (overflowDialog != null) return false
-                val overflowDialog = OverflowDialog(this)
+                val overflowDialog = OverflowDialog(this, router.backstack.lastOrNull()?.controller as? RecentsController)
                 this.overflowDialog = overflowDialog
                 overflowDialog.blurBehindWindow(
                     window,
@@ -1424,10 +1428,10 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
                     },
                 )
                 overflowDialog.show()
+                return true
             }
             else -> return super.onOptionsItemSelected(item)
         }
-        return super.onOptionsItemSelected(item)
     }
 
     fun showSettings() {
@@ -1544,6 +1548,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
     }
 
     fun showTabBar(show: Boolean, animate: Boolean = true) {
+        tabAnimation?.removeAllListeners()
         tabAnimation?.cancel()
         if (animate) {
             if (show && !binding.tabsFrameLayout.isVisible) {
@@ -1568,7 +1573,12 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
             tabAnimation = tA
             tA.start()
         } else {
+            binding.tabsFrameLayout.alpha = if (show) 1f else 0f
             binding.tabsFrameLayout.isVisible = show
+            if (!show) {
+                binding.mainTabs.clearOnTabSelectedListeners()
+                binding.mainTabs.removeAllTabs()
+            }
         }
     }
 

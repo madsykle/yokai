@@ -1076,6 +1076,7 @@ open class LibraryController(
             binding.recyclerCover.isClickable = false
             binding.recyclerCover.isFocusable = false
             singleCategory = presenter.categories.size <= 1
+            binding.categoryHopperFrame.isVisible = !singleCategory && !preferences.hideHopper().get()
 
             if (binding.libraryGridRecycler.recycler.manager is StaggeredGridLayoutManager && staggeredBundle != null) {
                 binding.libraryGridRecycler.recycler.manager.onRestoreInstanceState(staggeredBundle)

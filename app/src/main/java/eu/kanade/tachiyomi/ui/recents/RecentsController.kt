@@ -7,7 +7,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
-import android.view.MenuItem
 import android.view.RoundedCorner
 import android.view.View
 import android.view.ViewGroup
@@ -45,7 +44,6 @@ import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.databinding.RecentsControllerBinding
 import eu.kanade.tachiyomi.domain.manga.models.Manga
-import eu.kanade.tachiyomi.ui.base.SmallToolbarInterface
 import eu.kanade.tachiyomi.ui.base.controller.BaseCoroutineController
 import eu.kanade.tachiyomi.ui.base.controller.DialogController
 import eu.kanade.tachiyomi.ui.main.BottomSheetController
@@ -336,7 +334,7 @@ class RecentsController(bundle: Bundle? = null) :
                         updateTitleAndMenu()
                     }
 
-                    if (isControllerVisible) {
+                    if (isControllerVisible && router.backstack.lastOrNull()?.controller === this@RecentsController) {
                         activityBinding?.tabsFrameLayout?.isVisible =
                             state != BottomSheetBehavior.STATE_EXPANDED
                     }
@@ -965,8 +963,8 @@ class RecentsController(bundle: Bundle? = null) :
             }
         } else {
             val lastController = router.backstack.lastOrNull()?.controller
-            if (lastController !is DialogController) {
-                (activity as? MainActivity)?.showTabBar(show = false, animate = lastController !is SmallToolbarInterface)
+            if (lastController !is DialogController && lastController !is RecentsController) {
+                (activity as? MainActivity)?.showTabBar(show = false, animate = false)
             }
             snack?.dismiss()
         }
@@ -1017,22 +1015,12 @@ class RecentsController(bundle: Bundle? = null) :
         }
     }
 
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        when (item.itemId) {
-            R.id.oboro_downloads -> {
-                toggleSheet()
-                return true
-            }
-            R.id.display_options -> {
-                displaySheet = TabbedRecentsOptionsSheet(
-                    this,
-                    (presenter.viewType.mainValue - 1).coerceIn(0, 2),
-                )
-                displaySheet?.show()
-                return true
-            }
-        }
-        return super.onOptionsItemSelected(item)
+    fun showDisplayOptions() {
+        displaySheet = TabbedRecentsOptionsSheet(
+            this,
+            (presenter.viewType.mainValue - 1).coerceIn(0, 2),
+        )
+        displaySheet?.show()
     }
 
     override fun noMoreLoad(newItemsSize: Int) {}
