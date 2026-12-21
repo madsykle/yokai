@@ -117,12 +117,12 @@
                 android:id="@+id/card_view"
                 android:layout_width="match_parent"
                 android:layout_marginTop="4dp"
-                app:cardBackgroundColor="?colorPrimaryVariant"
+                app:cardBackgroundColor="?colorSurface"
                 android:layout_marginBottom="4dp"
                 app:strokeWidth="0dp"
                 android:layout_marginStart="16dp"
                 android:layout_marginEnd="16dp"
-                app:cardCornerRadius="14dp"
+                app:cardCornerRadius="13dp"
                 android:layout_height="match_parent" >
 
                 <eu.kanade.tachiyomi.ui.base.FloatingToolbar
@@ -207,8 +207,9 @@
                 style="@style/Theme.Widget.Tabs.Highlight"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:layout_marginEnd="6dp"
+                android:layout_marginStart="12dp"
+                android:layout_marginEnd="12dp"
+                android:background="@drawable/oboro_group"
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"

@@ -4,10 +4,6 @@ import android.animation.AnimatorInflater
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.view.View
-import androidx.core.text.buildSpannedString
-import androidx.core.text.color
-import androidx.core.text.scale
-import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import coil3.dispose
 import coil3.load
@@ -28,7 +24,6 @@ import eu.kanade.tachiyomi.util.view.setText
 import yokai.i18n.MR
 import yokai.util.lang.getString
 import java.util.*
-import android.R as AR
 
 class ExtensionHolder(view: View, val adapter: ExtensionAdapter) :
     BaseFlexibleViewHolder(view, adapter) {
@@ -47,9 +42,7 @@ class ExtensionHolder(view: View, val adapter: ExtensionAdapter) :
     fun bind(item: ExtensionItem) {
         val extension = item.extension
 
-        // Set source name
 
-        val infoText = mutableListOf(extension.versionName)
         binding.date.isVisible = false
         if (extension is Extension.Installed && !extension.hasUpdate) {
             when (InstalledExtensionsOrder.fromValue(adapter.installedSortOrder)) {
@@ -58,7 +51,6 @@ class ExtensionHolder(view: View, val adapter: ExtensionAdapter) :
                         .takeUnless { it == 0L }?.let {
                             binding.date.isVisible = true
                             binding.date.text = itemView.context.timeSpanFromNow(MR.strings.updated_, it)
-                            infoText.add("")
                         }
                 }
                 InstalledExtensionsOrder.RecentlyInstalled -> {
@@ -74,7 +66,6 @@ class ExtensionHolder(view: View, val adapter: ExtensionAdapter) :
                                     },
                                     it,
                                 )
-                            infoText.add("")
                         }
                 }
                 else -> binding.date.isVisible = false
@@ -82,22 +73,9 @@ class ExtensionHolder(view: View, val adapter: ExtensionAdapter) :
         } else {
             binding.date.isVisible = false
         }
-        binding.lang.isVisible = binding.date.isGone
-        binding.extTitle.text = if (infoText.size > 1) {
-            buildSpannedString {
-                append(extension.name + " ")
-                color(binding.extTitle.context.getResourceColor(AR.attr.textColorSecondary)) {
-                    scale(0.75f) {
-                        append(LocaleHelper.getLocalizedDisplayName(extension.lang))
-                    }
-                }
-            }
-        } else {
-            extension.name
-        }
-
-        binding.version.text = infoText.joinToString(" • ")
-        binding.lang.text = LocaleHelper.getLocalizedDisplayName(extension.lang)
+        binding.extTitle.text = extension.name
+        val language = LocaleHelper.getLocalizedDisplayName(extension.lang)
+        binding.version.text = listOf(language, extension.versionName).filter { it.isNotBlank() }.joinToString(" · ")
         binding.warning.text = when {
             extension.isNsfw -> itemView.context.getString(MR.strings.nsfw_short)
             else -> ""

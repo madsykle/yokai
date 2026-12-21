@@ -11,7 +11,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="?attr/background"
-        android:clipToPadding="false"
+        android:clipToPadding="true"
         android:nestedScrollingEnabled="false"
         tools:listitem="@layout/extension_card_header" />
 

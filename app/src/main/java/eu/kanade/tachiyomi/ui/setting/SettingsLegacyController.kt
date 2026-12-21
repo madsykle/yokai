@@ -74,12 +74,12 @@ abstract class SettingsLegacyController : PreferenceController(), SettingsContro
                 val resources = row.resources
                 val gutter = resources.getDimensionPixelSize(R.dimen.oboro_gutter)
                 val category = preference is PreferenceCategory
-                row.minimumHeight = resources.getDimensionPixelSize(R.dimen.oboro_touch_target)
+                row.minimumHeight = if (category) 0 else resources.getDimensionPixelSize(R.dimen.oboro_touch_target)
                 row.updatePaddingRelative(
                     start = gutter,
                     end = gutter,
-                    top = if (category) gutter else gutter * 3 / 4,
-                    bottom = if (category) gutter / 2 else gutter * 3 / 4,
+                    top = if (category) gutter else gutter * 5 / 8,
+                    bottom = if (category) gutter / 2 else gutter * 5 / 8,
                 )
                 (holder.findViewById(android.R.id.title) as? TextView)?.apply {
                     isSingleLine = false
@@ -110,11 +110,13 @@ abstract class SettingsLegacyController : PreferenceController(), SettingsContro
                     cornerRadii = corners
                 }
                 val content = if (last) surface else LayerDrawable(
-                    arrayOf(surface, ColorDrawable(row.context.getResourceColor(R.attr.colorOutline))),
+                    arrayOf(surface, ColorDrawable(row.context.getColor(R.color.divider))),
                 ).apply {
-                    setLayerHeight(1, resources.displayMetrics.density.toInt().coerceAtLeast(1))
+                    setLayerHeight(1, (resources.displayMetrics.density / 2).toInt().coerceAtLeast(1))
                     setLayerGravity(1, android.view.Gravity.BOTTOM)
-                    setLayerInset(1, gutter, 0, gutter, 0)
+                    val start = if (preference.layoutResource == R.layout.oboro_setting_row) gutter * 4 else gutter
+                    val rtl = row.layoutDirection == View.LAYOUT_DIRECTION_RTL
+                    setLayerInset(1, if (rtl) gutter else start, 0, if (rtl) start else gutter, 0)
                 }
                 row.background = RippleDrawable(
                     ColorStateList.valueOf(row.context.getResourceColor(R.attr.colorControlHighlight)),

@@ -452,7 +452,7 @@ class ExpandedAppBarLayout@JvmOverloads constructor(context: Context, attrs: Att
                 mainToolbar?.isInvisible = false
             }
             if (tabsFrameLayout?.isVisible == false) {
-                cardFrame?.backgroundColor = mainActivity.getResourceColor(R.attr.colorSurface)
+                cardFrame?.backgroundColor = mainActivity.getResourceColor(R.attr.background)
             } else {
                 cardFrame?.backgroundColor = null
             }

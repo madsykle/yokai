@@ -380,65 +380,67 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
             window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN)
         }
         var continueSwitchingTabs = false
-        nav.getItemView(R.id.nav_library)?.setOnLongClickListener {
-            if (!LibraryUpdateJob.isRunning(this)) {
-                LibraryUpdateJob.startNow(this)
-                binding.mainContent.snack(MR.strings.updating_library) {
-                    anchorView = binding.bottomNav
-                    setAction(MR.strings.cancel) {
-                        LibraryUpdateJob.stop(context)
-                        lifecycleScope.launchUI {
-                            NotificationReceiver.dismissNotification(
-                                context,
-                                Notifications.ID_LIBRARY_PROGRESS,
-                            )
+        if (binding.sideNav != null) {
+            nav.getItemView(R.id.nav_library)?.setOnLongClickListener {
+                if (!LibraryUpdateJob.isRunning(this)) {
+                    LibraryUpdateJob.startNow(this)
+                    binding.mainContent.snack(MR.strings.updating_library) {
+                        anchorView = binding.bottomNav
+                        setAction(MR.strings.cancel) {
+                            LibraryUpdateJob.stop(context)
+                            lifecycleScope.launchUI {
+                                NotificationReceiver.dismissNotification(
+                                    context,
+                                    Notifications.ID_LIBRARY_PROGRESS,
+                                )
+                            }
                         }
                     }
                 }
+                true
             }
-            true
-        }
-        nav.getItemView(R.id.nav_recents)?.setOnLongClickListener {
-            if (nav.selectedItemId != R.id.nav_recents) {
-                nav.selectedItemId = R.id.nav_recents
-            }
-            when (basePreferences.longTapRecentsNavBehaviour().get()) {
-                BasePreferences.LongTapRecents.DEFAULT -> {
-                    nav.post {
-                        val controller =
-                            router.backstack.firstOrNull()?.controller as? BottomSheetController
-                        controller?.showSheet()
-                    }
+            nav.getItemView(R.id.nav_recents)?.setOnLongClickListener {
+                if (nav.selectedItemId != R.id.nav_recents) {
+                    nav.selectedItemId = R.id.nav_recents
                 }
-                BasePreferences.LongTapRecents.LAST_READ -> {
-                    lifecycleScope.launchUI {
-                        val lastReadChapter = getRecents.awaitUngrouped(true, true, "", 0).maxByOrNull { it.history.last_read }
-                        lastReadChapter ?: return@launchUI
+                when (basePreferences.longTapRecentsNavBehaviour().get()) {
+                    BasePreferences.LongTapRecents.DEFAULT -> {
+                        nav.post {
+                            val controller =
+                                router.backstack.firstOrNull()?.controller as? BottomSheetController
+                            controller?.showSheet()
+                        }
+                    }
+                    BasePreferences.LongTapRecents.LAST_READ -> {
+                        lifecycleScope.launchUI {
+                            val lastReadChapter = getRecents.awaitUngrouped(true, true, "", 0).maxByOrNull { it.history.last_read }
+                            lastReadChapter ?: return@launchUI
 
-                        val manga = lastReadChapter.manga
-                        val chapter = lastReadChapter.chapter
-                        startActivity(ReaderActivity.newIntent(this@MainActivity, manga, chapter))
+                            val manga = lastReadChapter.manga
+                            val chapter = lastReadChapter.chapter
+                            startActivity(ReaderActivity.newIntent(this@MainActivity, manga, chapter))
+                        }
                     }
                 }
+                true
             }
-            true
-        }
-        nav.getItemView(R.id.nav_browse)?.setOnLongClickListener {
-            if (nav.selectedItemId != R.id.nav_browse) {
-                nav.selectedItemId = R.id.nav_browse
-            }
-            when (basePreferences.longTapBrowseNavBehaviour().get()) {
-                BasePreferences.LongTapBrowse.DEFAULT -> {
-                    nav.post {
-                        val controller =
-                            router.backstack.firstOrNull()?.controller as? BottomSheetController
-                        controller?.showSheet()
-                    }
+            nav.getItemView(R.id.nav_browse)?.setOnLongClickListener {
+                if (nav.selectedItemId != R.id.nav_browse) {
+                    nav.selectedItemId = R.id.nav_browse
                 }
-                BasePreferences.LongTapBrowse.SEARCH ->
-                    router.pushController(GlobalSearchController().withFadeTransaction())
+                when (basePreferences.longTapBrowseNavBehaviour().get()) {
+                    BasePreferences.LongTapBrowse.DEFAULT -> {
+                        nav.post {
+                            val controller =
+                                router.backstack.firstOrNull()?.controller as? BottomSheetController
+                            controller?.showSheet()
+                        }
+                    }
+                    BasePreferences.LongTapBrowse.SEARCH ->
+                        router.pushController(GlobalSearchController().withFadeTransaction())
+                }
+                true
             }
-            true
         }
 
         val container: ViewGroup = binding.controllerContainer

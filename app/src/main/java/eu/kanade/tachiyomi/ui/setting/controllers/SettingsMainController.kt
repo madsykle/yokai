@@ -42,6 +42,7 @@ class SettingsMainController : SettingsLegacyController(), FloatingSearchInterfa
         titleRes = MR.strings.settings
 
         preferenceCategory {
+            layoutResource = R.layout.oboro_section_title
             title = context.getString(R.string.oboro_settings_personalize)
 
             preference {
@@ -64,6 +65,7 @@ class SettingsMainController : SettingsLegacyController(), FloatingSearchInterfa
             }
         }
         preferenceCategory {
+            layoutResource = R.layout.oboro_section_title
             title = context.getString(R.string.oboro_settings_reading)
 
             preference {
@@ -113,6 +115,7 @@ class SettingsMainController : SettingsLegacyController(), FloatingSearchInterfa
             }
         }
         preferenceCategory {
+            layoutResource = R.layout.oboro_section_title
             title = context.getString(R.string.oboro_settings_app_data)
 
             preferenceLongClickable {
