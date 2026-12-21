@@ -149,7 +149,7 @@ class BrowseController :
             afterInsets = {
                 headerHeight = binding.sourceRecycler.paddingTop
                 binding.sourceRecycler.updatePaddingRelative(
-                    bottom = (activityBinding?.bottomNav?.height ?: it.getBottomGestureInsets()) + 58.spToPx,
+                    bottom = (activityBinding?.bottomNav?.height ?: it.getBottomGestureInsets()) + max(72.dpToPx, 58.spToPx),
                 )
                 setBottomPadding()
                 deviceRadius = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -171,7 +171,7 @@ class BrowseController :
         binding.sourceRecycler.post {
             setBottomSheetTabs(if (binding.bottomSheet.root.sheetBehavior.isCollapsed()) 0f else 1f)
             binding.sourceRecycler.updatePaddingRelative(
-                bottom = (activityBinding?.bottomNav?.height ?: 0) + 58.spToPx,
+                bottom = (activityBinding?.bottomNav?.height ?: 0) + max(72.dpToPx, 58.spToPx),
             )
             updateTitleAndMenu()
         }
@@ -272,7 +272,7 @@ class BrowseController :
         if (showingExtensions) {
             binding.bottomSheet.root.sheetBehavior?.expand()
         }
-        ogRadius = view.resources.getDimension(R.dimen.rounded_radius)
+        ogRadius = view.resources.getDimension(R.dimen.oboro_sheet_radius)
 
         setSheetToolbar()
         presenter.onCreate()
@@ -448,7 +448,7 @@ class BrowseController :
             (-pad).toInt(),
             view?.rootWindowInsetsCompat?.getBottomGestureInsets() ?: 0,
         )
-        binding.bottomSheet.root.sheetBehavior?.peekHeight = 56.spToPx + padding
+        binding.bottomSheet.root.sheetBehavior?.peekHeight = max(68.dpToPx, 56.spToPx) + padding
         binding.bottomSheet.root.extensionFrameLayout?.binding?.fastScroller?.updateLayoutParams<ViewGroup.MarginLayoutParams> {
             bottomMargin = -pad.toInt()
         }
@@ -459,7 +459,7 @@ class BrowseController :
             bottom = (
                 activityBinding?.bottomNav?.height
                     ?: view?.rootWindowInsetsCompat?.getBottomGestureInsets() ?: 0
-                ) + 58.spToPx,
+                ) + max(72.dpToPx, 58.spToPx),
         )
     }
 
@@ -577,6 +577,11 @@ class BrowseController :
     }
 
     override fun onItemClick(view: View, position: Int): Boolean {
+        if (adapter?.getItem(position) is ExtensionShortcut) {
+            binding.bottomSheet.pager.setCurrentItem(0, false)
+            showSheet()
+            return true
+        }
         val item = adapter?.getItem(position) as? SourceItem ?: return false
         val source = item.source
         // Open the catalogue view.
@@ -712,7 +717,8 @@ class BrowseController :
      * Called to update adapter containing sources.
      */
     fun setSources(sources: List<IFlexible<*>>, lastUsed: SourceItem?) {
-        adapter?.updateDataSet(sources, false)
+        val hasOnlineSources = sources.any { it is SourceItem && it.source !is LocalSource }
+        adapter?.updateDataSet(if (hasOnlineSources) sources else sources + ExtensionShortcut(), false)
         setLastUsedSource(lastUsed)
         if (isControllerVisible) {
             activityBinding?.appBar?.lockYPos = false

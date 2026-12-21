@@ -3,7 +3,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="52dp"
+    android:layout_height="wrap_content"
+    android:minHeight="64dp"
     android:layout_gravity="center_vertical"
     android:id="@+id/constraint_layout"
     android:background="@drawable/list_item_selector">
@@ -24,8 +25,9 @@
         android:layout_height="@dimen/material_layout_avatar"
         android:layout_marginTop="6dp"
         android:layout_marginBottom="6dp"
-        android:layout_marginStart="8dp"
+        android:layout_marginStart="16dp"
         app:layout_constrainedHeight="true"
+        app:cardCornerRadius="9dp"
         app:cardElevation="0dp"
         app:cardBackgroundColor="@color/background"
         app:layout_constraintStart_toStartOf="parent"
@@ -119,7 +121,7 @@
         android:layout_margin="6dp"
         android:orientation="horizontal"
         app:barrierDirection="bottom"
-        app:constraint_referenced_ids="card,subtitle" />
+        app:constraint_referenced_ids="card,title,subtitle" />
 
     <View
         android:id="@+id/padding"

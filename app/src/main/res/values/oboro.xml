@@ -34,4 +34,7 @@
         <item name="android:textSize">13sp</item>
         <item name="android:textColor">@color/md_white_1000_76</item>
     </style>
+    <string name="oboro_online_sources">Online sources</string>
+    <string name="oboro_sources_hint">Extensions connect Oboro to online catalogues. Only use extensions from developers you trust.</string>
+    <string name="oboro_manage_extensions">Manage extensions</string>
 </resources>

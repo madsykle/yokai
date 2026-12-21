@@ -2,7 +2,7 @@
 <eu.kanade.tachiyomi.widget.MenuSheetItemView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="48sp"
+    android:layout_height="wrap_content"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:background="?attr/selectableItemBackground"
     android:orientation="horizontal"
@@ -13,16 +13,18 @@
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/item_text_view"
         android:layout_width="0dp"
-        android:layout_height="48sp"
+        android:layout_height="wrap_content"
         android:layout_weight="1"
+        android:minHeight="@dimen/oboro_touch_target"
+        android:paddingVertical="10dp"
         android:drawablePadding="12dp"
-        android:drawableTint="?attr/colorOnBackground"
+        android:drawableTint="?attr/colorSecondary"
         android:gravity="center|start"
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
         android:ellipsize="end"
         android:textColor="?attr/colorOnBackground"
-        android:textSize="13sp"
+        android:textSize="16sp"
         android:tint="@color/md_white_1000_54" />
 
     <ImageView

@@ -90,6 +90,7 @@
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/title"
                 style="?textAppearanceTitleMedium"
+                android:textSize="17sp"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="12dp"
@@ -112,6 +113,7 @@
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/subtitle"
                 style="?textAppearanceBodyMedium"
+                android:textSize="15sp"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="16dp"

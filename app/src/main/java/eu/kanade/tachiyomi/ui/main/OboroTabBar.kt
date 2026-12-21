@@ -132,7 +132,8 @@ class OboroTabBar(context: Context, attrs: AttributeSet?) : BottomNavigationView
             }
         }
         if (left > right) return
-        center = x.coerceIn(left, right)
+        val clamped = x.coerceIn(left, right)
+        center = clamped + (x - clamped) * 0.12f
         if (!commit) previewTab(closest)
         if (commit && closest != selectedItemId) selectedItemId = closest
         invalidate()
@@ -194,7 +195,8 @@ class OboroTabBar(context: Context, attrs: AttributeSet?) : BottomNavigationView
                     center = target
                 } else {
                     slide = ValueAnimator.ofFloat(center, target).apply {
-                        duration = 180L
+                        duration = 240L
+                        interpolator = android.view.animation.PathInterpolator(0.2f, 0.85f, 0.25f, 1f)
                         addUpdateListener {
                             center = it.animatedValue as Float
                             invalidate()
@@ -203,7 +205,8 @@ class OboroTabBar(context: Context, attrs: AttributeSet?) : BottomNavigationView
                     }
                 }
             }
-            val half = selected.width / 2f - inset
+            val half = selected.width / 2f - if (dragging) inset / 2f else inset
+            lens.color = if (dragging) 0x3D82BDFF else 0x24FFFFFF
             val bottom = height - paddingBottom - inset
             val radius = (bottom - inset) / 2f
             canvas.drawRoundRect(center - half, inset, center + half, bottom, radius, radius, lens)

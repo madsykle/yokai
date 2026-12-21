@@ -166,14 +166,17 @@
             android:layout_marginEnd="6dp"
             android:layout_marginBottom="4dp"
             android:orientation="vertical"
-            android:layout_height="31sp">
+            android:minHeight="36sp"
+            android:layout_height="wrap_content">
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/title"
                 style="?textAppearanceBodySmall"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
-                app:lineHeight="15sp"
+                android:textSize="14sp"
+                android:fontFamily="sans-serif-medium"
+                app:lineHeight="18sp"
                 android:maxLines="2"
                 android:textColor="@color/library_comfortable_title_selector"
                 app:layout_constraintBottom_toTopOf="@+id/subtitle"
@@ -185,7 +188,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:textColor="@color/library_comfortable_subtitle_selector"
-                android:layout_marginTop="-1dp"
+                android:layout_marginTop="1dp"
                 android:ellipsize="end"
                 android:singleLine="true"
                 tools:text="Sample artist" />

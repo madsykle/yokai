@@ -12,7 +12,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:background="?background">
+        android:background="?attr/colorSurface">
 
         <FrameLayout
             android:id="@+id/logo_container"
@@ -72,7 +72,7 @@
                 android:paddingEnd="44dp"
                 android:paddingBottom="16dp"
                 android:text="@string/title"
-                android:textSize="14sp"
+                android:textSize="16sp"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="@id/status_container"
                 app:layout_constraintStart_toStartOf="parent"
@@ -101,7 +101,7 @@
             android:layout_width="0dp"
             android:layout_height="1dp"
             android:alpha="0.25"
-            android:background="@color/strong_divider"
+            android:background="@color/divider"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@id/logo_container"
             app:layout_constraintTop_toBottomOf="@+id/status_container" />
@@ -189,7 +189,7 @@
                     android:layout_marginTop="10dp"
                     android:layout_marginBottom="10dp"
                     android:alpha="0.25"
-                    android:background="@color/strong_divider"
+                    android:background="@color/divider"
                     app:layout_constraintEnd_toStartOf="@id/track_chapters"
                     app:layout_constraintStart_toEndOf="@id/track_status"
                     app:layout_constraintBottom_toBottomOf="parent"
@@ -202,7 +202,7 @@
                     android:layout_marginTop="10dp"
                     android:layout_marginBottom="10dp"
                     android:alpha="0.25"
-                    android:background="@color/strong_divider"
+                    android:background="@color/divider"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toStartOf="@id/score_container"
                     app:layout_constraintStart_toEndOf="@+id/track_chapters"
@@ -215,7 +215,7 @@
                 android:layout_width="0dp"
                 android:layout_height="1dp"
                 android:alpha="0.25"
-                android:background="@color/strong_divider"
+                android:background="@color/divider"
                 app:layout_constraintTop_toBottomOf="@id/top_tracking_layout"
                 app:layout_constraintBottom_toTopOf="@id/track_start_date"
                 app:layout_constraintStart_toStartOf="parent"
@@ -243,7 +243,7 @@
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="8dp"
                 android:alpha="0.25"
-                android:background="@color/strong_divider"
+                android:background="@color/divider"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toEndOf="@+id/track_start_date"
                 app:layout_constraintEnd_toStartOf="@+id/track_finish_date"

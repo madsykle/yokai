@@ -563,6 +563,8 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
             val currentRoot = router.backstack.firstOrNull()
             if (currentRoot?.tag()?.toIntOrNull() != id) {
                 currentRoot?.tag()?.toIntOrNull()?.let { rootStates[it] = router.saveRootState() }
+                val previous = nav.findViewById<View>(nav.selectedItemId)
+                val next = nav.findViewById<View>(id)
                 val state = rootStates.remove(id)
                 if (state != null) {
                     router.restoreRootState(state)
@@ -576,6 +578,15 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
                         },
                         id,
                     )
+                }
+                if (currentRoot != null && previous != null && next != null && previous.left != next.left &&
+                    android.animation.ValueAnimator.areAnimatorsEnabled()
+                ) {
+                    container.animate().cancel()
+                    container.translationX = (if (next.left > previous.left) 22f else -22f) * resources.displayMetrics.density
+                    container.alpha = 0.76f
+                    container.animate().translationX(0f).alpha(1f).setDuration(210L)
+                        .setInterpolator(android.view.animation.DecelerateInterpolator(1.6f)).start()
                 }
             }
             true

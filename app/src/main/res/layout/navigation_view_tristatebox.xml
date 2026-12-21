@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="?attr/listPreferredItemHeightSmall"
+    android:layout_height="wrap_content"
+    android:minHeight="@dimen/oboro_touch_target"
     xmlns:tools="http://schemas.android.com/tools"
     android:paddingStart="?attr/listPreferredItemPaddingStart"
     android:paddingEnd="?attr/listPreferredItemPaddingEnd"
@@ -11,11 +12,14 @@
     <eu.kanade.tachiyomi.widget.TriStateCheckBox
         android:id="@+id/nav_view_item"
         android:layout_width="0dp"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/oboro_touch_target"
+        android:paddingVertical="8dp"
+        android:textSize="16sp"
         android:layout_weight="1"
         android:drawablePadding="@dimen/material_component_lists_icon_left_padding"
         android:gravity="center_vertical|start"
-        android:maxLines="1"
+        android:maxLines="3"
         tools:text="Item" />
 
 </LinearLayout>

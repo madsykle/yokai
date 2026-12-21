@@ -2,7 +2,7 @@
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <corners
-        android:topLeftRadius="@dimen/rounded_radius"
-        android:topRightRadius="@dimen/rounded_radius" />
+        android:topLeftRadius="@dimen/oboro_sheet_radius"
+        android:topRightRadius="@dimen/oboro_sheet_radius" />
     <solid android:color="?attr/colorBackgroundFloating" />
 </shape>

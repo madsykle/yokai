@@ -3,7 +3,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="?attr/listPreferredItemHeightSmall"
+    android:layout_height="wrap_content"
+    android:minHeight="@dimen/oboro_touch_target"
     android:gravity="center_vertical"
     android:background="@drawable/rect_ripple"
     android:orientation="horizontal"
@@ -16,9 +17,9 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:ellipsize="end"
-        android:maxLines="1"
-        android:textAllCaps="true"
-        android:textSize="15sp"
+        android:maxLines="3"
+        android:textAllCaps="false"
+        android:textSize="16sp"
         android:textAppearance="?textAppearanceTitleMedium"
         android:textColor="?attr/colorOnBackground"
         tools:text="Header" />
@@ -28,6 +29,6 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         tools:src="@drawable/ic_expand_more_24dp"
-        app:tint="?attr/colorOnBackground" />
+        app:tint="?attr/colorSecondary" />
 
 </LinearLayout>

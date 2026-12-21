@@ -2,6 +2,10 @@ package yokai.presentation.component
 
 import android.content.res.Configuration
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -49,10 +53,12 @@ fun EmptyScreen(
     modifier = modifier,
     image = {
         Image(
-            modifier = defaultIconModifier,
+            modifier = Modifier.size(84.dp)
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f), CircleShape)
+                .padding(20.dp),
             imageVector = image,
             contentDescription = null,
-            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurfaceVariant),
+            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
         )
     },
     message = message,
@@ -88,8 +94,11 @@ private fun EmptyScreenActions(actions: List<EmptyView.Action>, isTablet: Boolea
         actions.forEach { action ->
             val label = stringResource(action.resId)
             if (action.resId == MR.strings.browse || action.resId == MR.strings.library) {
-                Button(onClick = action.listener) {
-                    Text(text = label, fontSize = 15.sp)
+                Button(
+                    onClick = action.listener,
+                    modifier = Modifier.widthIn(min = 152.dp).heightIn(min = 48.dp),
+                ) {
+                    Text(text = label, fontSize = 16.sp)
                 }
             } else {
                 TextButton(onClick = action.listener) {
@@ -149,7 +158,8 @@ private fun EmptyScreenImpl(
             image()
             Text(
                 modifier = Modifier
-                    .padding(vertical = 16.dp),
+                    .widthIn(max = 320.dp)
+                    .padding(horizontal = 12.dp, vertical = 20.dp),
                 text = message,
                 color = MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.bodyLarge,

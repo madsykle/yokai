@@ -70,7 +70,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
             android:layout_marginEnd="8dp"
-            android:textSize="15sp"
+            android:textSize="16sp"
             app:layout_constraintBottom_toTopOf="@id/chapter_scanlator"
             app:layout_constraintEnd_toStartOf="@id/download_button"
             app:layout_constraintStart_toStartOf="parent"
