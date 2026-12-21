@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.textview.MaterialTextView android:textAppearance="?textAppearanceBodyLarge"
     android:paddingStart="12dp"
-    android:paddingEnd="0dp"
+    android:paddingEnd="12dp"
+    android:minHeight="48dp"
+    android:gravity="center_vertical"
     android:paddingTop="12dp"
     android:paddingBottom="12dp"
     android:text="@string/all"

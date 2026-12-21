@@ -1,6 +1,8 @@
 package yokai.presentation.component
 
 import android.content.res.Configuration
+import eu.kanade.tachiyomi.R
+import androidx.compose.ui.res.stringResource as androidString
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.widthIn
@@ -61,7 +63,12 @@ fun EmptyScreen(
             colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
         )
     },
-    message = message,
+    heading = when (actions.firstOrNull()?.resId) {
+        MR.strings.browse -> androidString(R.string.oboro_library_intro)
+        MR.strings.library -> androidString(R.string.oboro_recent_intro)
+        else -> null
+    },
+    message = if (actions.firstOrNull()?.resId == MR.strings.browse) androidString(R.string.oboro_library_hint) else message,
     actions = { EmptyScreenActions(actions, isTablet) },
     isTablet = isTablet,
 )
@@ -121,6 +128,7 @@ private fun EmptyScreenActions(actions: List<EmptyView.Action>, isTablet: Boolea
 private fun EmptyScreenImpl(
     modifier: Modifier = Modifier,
     image: @Composable () -> Unit,
+    heading: String? = null,
     message: String,
     actions: @Composable () -> Unit,
     isTablet: Boolean,
@@ -156,12 +164,21 @@ private fun EmptyScreenImpl(
             verticalArrangement = Arrangement.Center,
         ) {
             image()
+            if (heading != null) {
+                Text(
+                    text = heading,
+                    modifier = Modifier.padding(top = 20.dp),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                )
+            }
             Text(
                 modifier = Modifier
                     .widthIn(max = 320.dp)
-                    .padding(horizontal = 12.dp, vertical = 20.dp),
+                    .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 20.dp),
                 text = message,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center,
             )

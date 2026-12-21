@@ -114,7 +114,7 @@ abstract class SettingsLegacyController : PreferenceController(), SettingsContro
                 ).apply {
                     setLayerHeight(1, (resources.displayMetrics.density / 2).toInt().coerceAtLeast(1))
                     setLayerGravity(1, android.view.Gravity.BOTTOM)
-                    val start = if (preference.layoutResource == R.layout.oboro_setting_row) gutter * 4 else gutter
+                    val start = if (preference.layoutResource == R.layout.oboro_setting_row) gutter * 15 / 4 else gutter
                     val rtl = row.layoutDirection == View.LAYOUT_DIRECTION_RTL
                     setLayerInset(1, if (rtl) gutter else start, 0, if (rtl) start else gutter, 0)
                 }

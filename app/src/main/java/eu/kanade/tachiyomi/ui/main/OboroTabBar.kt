@@ -7,12 +7,10 @@ import android.graphics.Paint
 import android.graphics.Rect
 import android.os.SystemClock
 import android.util.AttributeSet
-import android.view.Gravity
+import android.graphics.LinearGradient
+import android.graphics.Path
+import android.graphics.Shader
 import android.view.HapticFeedbackConstants
-import android.view.ViewGroup
-import android.widget.TextView
-import androidx.core.graphics.drawable.DrawableCompat
-import yokai.presentation.theme.GlassMaterial
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
@@ -37,7 +35,14 @@ class OboroTabBar(context: Context, attrs: AttributeSet?) : BottomNavigationView
     private var destination = Float.NaN
     private var slide: ValueAnimator? = null
 
-    private var preview: TextView? = null
+    private val contour = Path()
+    private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = resources.displayMetrics.density
+    }
+    private var lensHeight = 0
+    private var pressure = 0f
+    private var liftAnimation: ValueAnimator? = null
     private var previewId = View.NO_ID
     private var startedAt = 0L
     private val lift = Runnable {
@@ -51,60 +56,27 @@ class OboroTabBar(context: Context, attrs: AttributeSet?) : BottomNavigationView
         cancel.recycle()
         slide?.cancel()
         dragging = true
+        setLifted(true)
         parent?.requestDisallowInterceptTouchEvent(true)
         follow(downX, false)
     }
 
-    private fun previewTab(id: Int) {
-        val host = rootView as? ViewGroup ?: return
-        val unit = resources.displayMetrics.density
-        val bubble = preview ?: TextView(context).apply {
-            gravity = Gravity.CENTER
-            textSize = 14f
-            setTextColor(android.graphics.Color.WHITE)
-            setSingleLine()
-            ellipsize = android.text.TextUtils.TruncateAt.END
-            background = GlassMaterial.drawable(context, 28f, 0xFF363639.toInt())
-            compoundDrawablePadding = (6 * unit).toInt()
-            importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
-            host.overlay.add(this)
-            preview = this
-            scaleX = 0.78f
-            scaleY = 0.78f
-            alpha = 0f
-            animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(140).start()
+    private fun setLifted(up: Boolean) {
+        val target = if (up) 1f else 0f
+        liftAnimation?.cancel()
+        if (!ValueAnimator.areAnimatorsEnabled()) {
+            pressure = target
+            invalidate()
+            return
         }
-        if (previewId != id) {
-            val entry = menu.findItem(id) ?: return
-            previewId = id
-            performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-            bubble.text = entry.title
-            val icon = entry.icon?.constantState?.newDrawable(resources)?.mutate()
-            icon?.let { DrawableCompat.setTint(it, 0xFF64B5FF.toInt()) }
-            bubble.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, null, null, null)
-            val w = (width / 3 + 20 * unit).toInt().coerceAtMost(width)
-            val h = maxOf((54 * unit).toInt(), bubble.lineHeight + (18 * unit).toInt())
-            bubble.measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY))
-            bubble.layout(0, 0, w, h)
-        }
-        getDrawingRect(bounds)
-        host.offsetDescendantRectToMyCoords(this, bounds)
-        bubble.x = (bounds.left + center - bubble.width / 2f).coerceIn(0f, (host.width - bubble.width).coerceAtLeast(0).toFloat())
-        bubble.y = bounds.top - bubble.height - 14 * unit
-    }
-
-    private fun dismissPreview(immediate: Boolean = false) {
-        removeCallbacks(lift)
-        val bubble = preview ?: return
-        preview = null
-        previewId = View.NO_ID
-        val host = rootView as? ViewGroup ?: return
-        bubble.animate().cancel()
-        if (immediate) {
-            host.overlay.remove(bubble)
-        } else {
-            bubble.animate().alpha(0f).scaleX(0.86f).scaleY(0.86f).setDuration(100)
-                .withEndAction { host.overlay.remove(bubble) }.start()
+        liftAnimation = ValueAnimator.ofFloat(pressure, target).apply {
+            duration = if (up) 160L else 225L
+            interpolator = android.view.animation.DecelerateInterpolator(1.7f)
+            addUpdateListener {
+                pressure = it.animatedValue as Float
+                invalidate()
+            }
+            start()
         }
     }
 
@@ -134,7 +106,10 @@ class OboroTabBar(context: Context, attrs: AttributeSet?) : BottomNavigationView
         if (left > right) return
         val clamped = x.coerceIn(left, right)
         center = clamped + (x - clamped) * 0.12f
-        if (!commit) previewTab(closest)
+        if (!commit && previewId != closest) {
+            previewId = closest
+            performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        }
         if (commit && closest != selectedItemId) selectedItemId = closest
         invalidate()
     }
@@ -170,11 +145,14 @@ class OboroTabBar(context: Context, attrs: AttributeSet?) : BottomNavigationView
         val released = event.actionMasked == MotionEvent.ACTION_UP
         if (inside && event.actionMasked != MotionEvent.ACTION_CANCEL) {
             follow(event.x, released)
-        } else {
-            dismissPreview(true)
+        } else if (!released) {
+            findViewById<View>(selectedItemId)?.let { center = itemCenter(it) }
+            previewId = View.NO_ID
+            invalidate()
         }
         if (released || event.actionMasked == MotionEvent.ACTION_CANCEL) {
-            dismissPreview()
+            previewId = View.NO_ID
+            setLifted(false)
             dragging = false
             tracking = false
             destination = Float.NaN
@@ -205,17 +183,50 @@ class OboroTabBar(context: Context, attrs: AttributeSet?) : BottomNavigationView
                     }
                 }
             }
-            val half = selected.width / 2f - if (dragging) inset / 2f else inset
-            lens.color = if (dragging) 0x3D82BDFF else 0x24FFFFFF
-            val bottom = height - paddingBottom - inset
-            val radius = (bottom - inset) / 2f
-            canvas.drawRoundRect(center - half, inset, center + half, bottom, radius, radius, lens)
+            val visibleHeight = height - paddingBottom
+            val mid = visibleHeight / 2f
+            val half = selected.width / 2f - inset + pressure * inset * 2.2f
+            val radius = mid - inset + pressure * inset * 1.9f
+            if (radius > 0f) {
+                lens.color = 0x24FFFFFF
+                lens.alpha = (36 + pressure * 24).toInt()
+                canvas.drawRoundRect(center - half, mid - radius, center + half, mid + radius, radius, radius, lens)
+                if (pressure > 0f) {
+                    // Draw the actual menu under a convex lens, preserving its icons, text and badges.
+                    contour.rewind()
+                    contour.addRoundRect(center - half, mid - radius, center + half, mid + radius, radius, radius, Path.Direction.CW)
+                    canvas.save()
+                    canvas.clipOutPath(contour)
+                    super.dispatchDraw(canvas)
+                    canvas.restore()
+                    canvas.save()
+                    canvas.clipPath(contour)
+                    val zoom = 1f + pressure * 0.18f
+                    canvas.scale(zoom, zoom, center, mid)
+                    super.dispatchDraw(canvas)
+                    canvas.restore()
+                    if (lensHeight != visibleHeight) {
+                        lensHeight = visibleHeight
+                        edge.shader = LinearGradient(
+                            0f, 0f, 0f, visibleHeight.toFloat(),
+                            intArrayOf(0xBCFFFFFF.toInt(), 0x20B7DCFF, 0x77FFFFFF),
+                            null, Shader.TileMode.CLAMP,
+                        )
+                    }
+                    edge.alpha = (pressure * 255).toInt()
+                    canvas.drawPath(contour, edge)
+                    return
+                }
+            }
         }
         super.dispatchDraw(canvas)
     }
 
     override fun onDetachedFromWindow() {
-        dismissPreview(true)
+        removeCallbacks(lift)
+        liftAnimation?.cancel()
+        pressure = 0f
+        previewId = View.NO_ID
         slide?.cancel()
         dragging = false
         tracking = false

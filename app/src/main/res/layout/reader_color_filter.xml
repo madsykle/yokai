@@ -238,7 +238,9 @@
             android:textSize="16sp"
             android:layout_marginTop="4dp"
             android:text="@string/use_custom_brightness"
-            app:layout_constraintTop_toBottomOf="@id/color_filter_mode" />
+            app:layout_constraintTop_toBottomOf="@id/color_filter_mode"
+            android:paddingHorizontal="14dp"
+            android:background="@drawable/oboro_inset"/>
 
         <!-- Brightness value -->
 
@@ -293,7 +295,9 @@
             android:textSize="16sp"
             android:layout_marginTop="4dp"
             android:text="@string/grayscale"
-            app:layout_constraintTop_toBottomOf="@id/brightness_slider" />
+            app:layout_constraintTop_toBottomOf="@id/brightness_slider"
+            android:paddingHorizontal="14dp"
+            android:background="@drawable/oboro_inset"/>
 
         <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/inverted_colors"
@@ -306,7 +310,9 @@
             android:layout_marginTop="4dp"
             app:layout_constraintBottom_toBottomOf="parent"
             android:text="@string/pref_inverted_colors"
-            app:layout_constraintTop_toBottomOf="@id/grayscale" />
+            app:layout_constraintTop_toBottomOf="@id/grayscale"
+            android:paddingHorizontal="14dp"
+            android:background="@drawable/oboro_inset"/>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </eu.kanade.tachiyomi.ui.reader.settings.ReaderFilterView>

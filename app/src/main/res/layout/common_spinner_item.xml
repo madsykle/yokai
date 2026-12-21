@@ -3,6 +3,9 @@
                  android:id="@android:id/text1"
                  style="@style/Theme.Widget.SpinnerItem"
                  android:layout_width="match_parent"
-                 android:layout_height="?attr/dropdownListPreferredItemHeight"
-                 android:ellipsize="marquee"
-                 android:singleLine="true"/>
+                 android:layout_height="wrap_content"
+                 android:minHeight="48dp"
+                 android:paddingVertical="10dp"
+                 android:textSize="16sp"
+                 android:ellipsize="end"
+                 android:maxLines="3"/>

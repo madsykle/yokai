@@ -37,4 +37,7 @@
     <string name="oboro_online_sources">Online sources</string>
     <string name="oboro_sources_hint">Extensions connect Oboro to online catalogues. Only use extensions from developers you trust.</string>
     <string name="oboro_manage_extensions">Manage extensions</string>
+    <string name="oboro_library_intro">Start your collection</string>
+    <string name="oboro_library_hint">Find a series in Browse and add it to your library to keep it here.</string>
+    <string name="oboro_recent_intro">Nothing here yet</string>
 </resources>

@@ -26,4 +26,11 @@ assert phone.get(app + "menu") == "@menu/bottom_navigation"
 rail = navigation("layout-w720dp/main_activity.xml", "side_nav")
 assert rail.get(app + "menu") == phone.get(app + "menu")
 assert rail.get(app + "labelVisibilityMode") == "labeled"
+assert phone.tag.endswith(".OboroTabBar")
+assert ET.parse(res / "layout/main_activity.xml").getroot().get(android + "clipChildren") == "false", "The lifted tab must clear the bar"
+for name in ("checkbox", "radio", "tristatebox", "checkedtext"):
+    row = navigation("layout/navigation_view_" + name + ".xml", "nav_view_item")
+    assert row.get(android + "layout_height") == "wrap_content"
+    assert int(row.get(android + "maxLines")) >= 2, "Allow translated option labels to wrap"
+
 print("Navigation resource contracts passed")
