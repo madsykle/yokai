@@ -1,42 +1,51 @@
 package eu.kanade.tachiyomi.ui.main
 
-import android.os.Bundle
 import com.bluelinelabs.conductor.Router
+import com.bluelinelabs.conductor.RouterTransaction
 import com.bluelinelabs.conductor.changehandler.SimpleSwapChangeHandler
+import eu.kanade.tachiyomi.R
+import io.mockk.every
 import io.mockk.mockk
-import io.mockk.mockkConstructor
-import io.mockk.unmockkAll
-import io.mockk.verifyOrder
-import org.junit.jupiter.api.AfterEach
+import io.mockk.verify
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 class RootNavigationTest {
-    @AfterEach
-    fun tearDown() = unmockkAll()
-
-    @Test
-    fun `root state is saved only after child stack is popped`() {
-        mockkConstructor(Bundle::class)
-        val router = mockk<Router>(relaxed = true)
-        val state = router.saveRootState()
-
-        verifyOrder {
-            router.popToRoot(any<SimpleSwapChangeHandler>())
-            router.saveInstanceState(state)
-        }
+    private fun transaction(id: Int? = null): RouterTransaction = mockk {
+        every { tag() } returns id?.toString()
     }
 
     @Test
-    fun `restoring a tab destroys old controllers before restoring and rebinding`() {
+    fun `switching reuses existing screens and discards only child transactions`() {
+        val library = transaction(R.id.nav_library)
+        val browse = transaction(R.id.nav_browse)
+        val recents = transaction(R.id.nav_recents)
         val router = mockk<Router>(relaxed = true)
-        val state = mockk<Bundle>()
+        every { router.backstack } returns mutableListOf(library, browse, recents, transaction())
 
-        router.restoreRootState(state)
+        router.selectTab(R.id.nav_library) { error("Library was already created") }
 
-        verifyOrder {
-            router.setBackstack(emptyList(), any<SimpleSwapChangeHandler>())
-            router.restoreInstanceState(state)
-            router.rebindIfNeeded()
-        }
+        verify { router.setBackstack(mutableListOf(browse, recents, library), any<SimpleSwapChangeHandler>()) }
+        verify(exactly = 0) { router.saveInstanceState(any()) }
+    }
+
+    @Test
+    fun `back navigation stops at the current tab`() {
+        val library = transaction(R.id.nav_library)
+        val browse = transaction(R.id.nav_browse)
+        val details = transaction()
+        val router = mockk<Router>(relaxed = true)
+        every { router.backstack } returns mutableListOf(library, browse, details)
+        assertEquals(listOf(browse, details), router.activeStack)
+        router.popToActiveRoot()
+        verify { router.popToTag(R.id.nav_browse.toString(), any<SimpleSwapChangeHandler>()) }
+    }
+
+    @Test
+    fun `standalone routers keep their whole stack`() {
+        val stack = mutableListOf(transaction(), transaction())
+        val router = mockk<Router>()
+        every { router.backstack } returns stack
+        assertEquals(stack, router.activeStack)
     }
 }

@@ -931,7 +931,7 @@ class RecentsController(bundle: Bundle? = null) :
     override fun onChangeStarted(handler: ControllerChangeHandler, type: ControllerChangeType) {
         super.onChangeStarted(handler, type)
         if (type.isEnter) {
-            if (type == ControllerChangeType.POP_ENTER) presenter.onCreate()
+            if (type == ControllerChangeType.POP_ENTER && (activity as? MainActivity)?.switchingTabs != true) presenter.onCreate()
             binding.downloadBottomSheet.dlBottomSheet.dismiss()
             if (isControllerVisible) {
                 activityBinding?.mainTabs?.let { tabs ->

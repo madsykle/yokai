@@ -122,6 +122,7 @@ class BrowseController :
      */
     init {
         setHasOptionsMenu(true)
+        retainViewMode = RetainViewMode.RETAIN_DETACH
     }
 
     override fun getTitle(): String? = view?.context?.getString(MR.strings.browse)
@@ -255,11 +256,6 @@ class BrowseController :
                         }
                     }
 
-                    retainViewMode = if (state == BottomSheetBehavior.STATE_EXPANDED) {
-                        RetainViewMode.RETAIN_DETACH
-                    } else {
-                        RetainViewMode.RELEASE_DETACH
-                    }
                     binding.bottomSheet.sheetLayout.isClickable = state == BottomSheetBehavior.STATE_COLLAPSED
                     binding.bottomSheet.sheetLayout.isFocusable = state == BottomSheetBehavior.STATE_COLLAPSED
                     if (state == BottomSheetBehavior.STATE_COLLAPSED || state == BottomSheetBehavior.STATE_EXPANDED) {
@@ -529,7 +525,8 @@ class BrowseController :
 
     override fun onChangeStarted(handler: ControllerChangeHandler, type: ControllerChangeType) {
         super.onChangeStarted(handler, type)
-        if (!type.isPush) {
+        val switching = (activity as? MainActivity)?.switchingTabs == true
+        if (!type.isPush && !switching) {
             binding.bottomSheet.root.updateExtTitle()
             binding.bottomSheet.root.presenter.refreshExtensions()
             presenter.updateSources()
@@ -550,7 +547,7 @@ class BrowseController :
                 searchView.clearFocus()
             }
         } else {
-            binding.bottomSheet.root.presenter.refreshMigrations()
+            if (!switching || showingExtensions) binding.bottomSheet.root.presenter.refreshMigrations()
             updateTitleAndMenu()
         }
         setBottomPadding()

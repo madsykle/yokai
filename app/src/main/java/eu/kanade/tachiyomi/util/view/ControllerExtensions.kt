@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.util.view
 
+import eu.kanade.tachiyomi.ui.main.activeStack
 import android.animation.Animator
 import android.animation.ValueAnimator
 import android.app.ActivityManager
@@ -456,7 +457,7 @@ fun Controller.scrollViewWith(
                         v.layoutParams = params
                         onLeavingController?.invoke()
                     }
-                    if (!customPadding && router.backstackSize == 2 && changeType == ControllerChangeType.PUSH_EXIT &&
+                    if (!customPadding && router.activeStack.size == 2 && changeType == ControllerChangeType.PUSH_EXIT &&
                         router.backstack.lastOrNull()?.controller !is DialogController
                     ) {
                         val parent = recycler.parent as? ViewGroup ?: return
@@ -501,7 +502,7 @@ fun Controller.scrollViewWith(
                 ) ?: 0
                 activityBinding?.appBar?.y = 0f
                 activityBinding?.appBar?.updateAppBarAfterY(recycler)
-                if (router.backstackSize == 1 && isInView) {
+                if (router.activeStack.size == 1 && isInView) {
                     activityBinding!!.bottomNav?.let {
                         val animator = it.animate()?.translationY(0f)
                             ?.setDuration(shortAnimationDuration.toLong())
@@ -848,11 +849,11 @@ val Controller.isControllerVisible: Boolean
     get() = router.backstack.lastOrNull()?.controller == this
 
 val Controller.previousController: Controller?
-    get() = router.backstack.getOrNull(router.backstackSize - 2)?.controller
+    get() = router.activeStack.getOrNull(router.activeStack.size - 2)?.controller
 
 @MainThread
 fun Router.canStillGoBack(): Boolean {
-    if (backstack.size > 1) return true
+    if (activeStack.size > 1) return true
     (backstack.lastOrNull()?.controller as? BaseController)?.let { controller ->
         return controller.canStillGoBack()
     }
@@ -869,7 +870,7 @@ interface BackHandlerControllerInterface {
     @CallSuper
     fun handleOnBackProgressed(backEvent: BackEventCompat) {
         if (this !is Controller) return
-        if (router.backstackSize > 1 && isControllerVisible) {
+        if (router.activeStack.size > 1 && isControllerVisible) {
             val progress = ((backEvent.progress.takeIf { it > 0.001f } ?: 0f) * 0.5f).pow(0.6f)
             view?.let { view ->
                 view.alpha = 1f - progress
@@ -889,7 +890,7 @@ interface BackHandlerControllerInterface {
                     backShadow.alpha = 0.33f * view.alpha
                 }
 
-                router.backstack[router.backstackSize - 2].controller.view?.let { view2 ->
+                router.activeStack[router.activeStack.size - 2].controller.view?.let { view2 ->
                     view2.alpha = progress
                     view2.x = view.x - view.width * 0.2f
                 }
@@ -902,8 +903,8 @@ interface BackHandlerControllerInterface {
         if (this !is Controller) return
         view?.alpha = 1f
         view?.x = 0f
-        if (router.backstackSize > 1) {
-            router.backstack[router.backstackSize - 2].controller.view?.let { view ->
+        if (router.activeStack.size > 1) {
+            router.activeStack[router.activeStack.size - 2].controller.view?.let { view ->
                 view.alpha = 0f
                 view.x = 0f
             }

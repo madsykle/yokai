@@ -1069,7 +1069,7 @@ open class LibraryController(
         super.onChangeStarted(handler, type)
         if (type.isEnter) {
             binding.filterBottomSheet.filterBottomSheet.isVisible = true
-            if (type == ControllerChangeType.POP_ENTER) {
+            if (type == ControllerChangeType.POP_ENTER && (activity as? MainActivity)?.switchingTabs != true) {
                 presenter.updateLibrary()
                 isPoppingIn = true
             }

@@ -60,7 +60,6 @@ import com.bluelinelabs.conductor.Conductor
 import com.bluelinelabs.conductor.Controller
 import com.bluelinelabs.conductor.ControllerChangeHandler
 import com.bluelinelabs.conductor.Router
-import com.bluelinelabs.conductor.changehandler.SimpleSwapChangeHandler
 import com.getkeepsafe.taptargetview.TapTarget
 import com.getkeepsafe.taptargetview.TapTargetView
 import com.google.android.material.badge.BadgeDrawable
@@ -158,8 +157,8 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
 
     protected lateinit var router: Router
 
-    // ponytail: save root UI only; child stacks are deliberately popped before switching tabs.
-    private val rootStates = mutableMapOf<Int, Bundle>()
+    internal var switchingTabs = false
+        private set
 
     protected val searchDrawable by lazy { contextCompatDrawable(R.drawable.ic_search_24dp) }
     protected val backDrawable by lazy { contextCompatDrawable(R.drawable.ic_arrow_back_24dp) }
@@ -177,7 +176,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
     private val getRecents: GetRecents by injectLazy()
 
     private val hideBottomNav
-        get() = router.backstackSize > 1 && router.backstack[1].controller !is DialogController
+        get() = router.activeStack.size > 1 && router.activeStack[1].controller !is DialogController
     private val hideAppBar
         get() = router.isCompose
 
@@ -407,7 +406,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
                     BasePreferences.LongTapRecents.DEFAULT -> {
                         nav.post {
                             val controller =
-                                router.backstack.firstOrNull()?.controller as? BottomSheetController
+                                router.activeStack.firstOrNull()?.controller as? BottomSheetController
                             controller?.showSheet()
                         }
                     }
@@ -432,7 +431,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
                     BasePreferences.LongTapBrowse.DEFAULT -> {
                         nav.post {
                             val controller =
-                                router.backstack.firstOrNull()?.controller as? BottomSheetController
+                                router.activeStack.firstOrNull()?.controller as? BottomSheetController
                             controller?.showSheet()
                         }
                     }
@@ -527,11 +526,6 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
             }
         }
 
-        savedInstanceState?.getBundle("oboro.rootStates")?.let { states ->
-            listOf(R.id.nav_library, R.id.nav_recents, R.id.nav_browse).forEach { id ->
-                states.getBundle(id.toString())?.let { rootStates[id] = it }
-            }
-        }
         router = Conductor.attachRouter(this, container, savedInstanceState)
 
         arrayOf(binding.toolbar, binding.searchToolbar).forEach { toolbar ->
@@ -540,7 +534,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
         }
         if (router.hasRootController()) {
             nav.selectedItemId =
-                when (router.backstack.firstOrNull()?.controller) {
+                when (router.activeStack.firstOrNull()?.controller) {
                     is RecentsController -> R.id.nav_recents
                     is BrowseController -> R.id.nav_browse
                     else -> R.id.nav_library
@@ -560,9 +554,8 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
                 }
             }
             continueSwitchingTabs = false
-            val currentRoot = router.backstack.firstOrNull()
+            val currentRoot = router.activeStack.firstOrNull()
             if (currentRoot?.tag()?.toIntOrNull() != id) {
-                currentRoot?.tag()?.toIntOrNull()?.let { rootStates[it] = router.saveRootState() }
                 // Shared header views outlive each Conductor root, including restored roots.
                 container.animate().cancel()
                 container.translationX = 0f
@@ -570,19 +563,17 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
                 searchBarAnimation?.removeAllListeners()
                 searchBarAnimation?.cancel()
                 showTabBar(false, animate = false)
-                val state = rootStates.remove(id)
-                if (state != null) {
-                    router.restoreRootState(state)
-                    syncActivityViewWithController(router.backstack.lastOrNull()?.controller)
-                } else {
-                    setRoot(
+                switchingTabs = true
+                try {
+                    router.selectTab(id) {
                         when (id) {
                             R.id.nav_library -> LibraryController()
                             R.id.nav_recents -> RecentsController()
                             else -> BrowseController()
-                        },
-                        id,
-                    )
+                        }
+                    }
+                } finally {
+                    switchingTabs = false
                 }
                 val active = router.backstack.lastOrNull()?.controller
                 if (active !is RecentsController) showTabBar(false, animate = false)
@@ -596,7 +587,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
         }
         nav.setOnItemReselectedListener {
             // A tab always leads home; filters and downloads have explicit toolbar actions.
-            if (router.backstackSize > 1) router.popToRoot(SimpleSwapChangeHandler())
+            if (router.activeStack.size > 1) router.popToActiveRoot()
         }
 
         if (!router.hasRootController()) {
@@ -699,7 +690,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
                         from?.view?.let { view ->
                             bA.addUpdateListener {
                                 binding.backShadow.x = view.x - binding.backShadow.width
-                                if (router.backstackSize == 1) {
+                                if (router.activeStack.size == 1) {
                                     to?.view?.let { toView ->
                                         nav.x = toView.x
                                     }
@@ -715,7 +706,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
                         bA.interpolator = DecelerateInterpolator(backVelocity.takeIf { it != 0f } ?: 1f)
                         bA.start()
                     }
-                    if (!isPush || router.backstackSize == 1) {
+                    if (!isPush || router.activeStack.size == 1) {
                         nav.translationY = 0f
                     }
                     snackBar?.dismiss()
@@ -735,7 +726,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
                     if (!(from is DialogController || to is DialogController) && from != null) {
                         from.view?.alpha = 0f
                     }
-                    if (router.backstackSize == 1) {
+                    if (router.activeStack.size == 1) {
                         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R && !isPush) {
                             window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN)
                         }
@@ -749,7 +740,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
 
         syncActivityViewWithController(router.backstack.lastOrNull()?.controller)
 
-        val navIcon = if (router.backstackSize > 1) backDrawable else null
+        val navIcon = if (router.activeStack.size > 1) backDrawable else null
         binding.toolbar.navigationIcon = navIcon
         (router.backstack.lastOrNull()?.controller as? BaseLegacyController<*>)?.setTitle()
         (router.backstack.lastOrNull()?.controller as? SettingsLegacyController)?.setTitle()
@@ -879,7 +870,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
                 it.isVisible = false
             }
         }
-        val onRoot = !this::router.isInitialized || router.backstackSize == 1
+        val onRoot = !this::router.isInitialized || router.activeStack.size == 1
         if (!useLargeTB) {
             binding.searchToolbar.navigationIcon = if (onRoot) searchDrawable else backDrawable
         } else if (showSearchAnyway) {
@@ -1001,7 +992,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
     }
 
     private fun showDLQueueTutorial() {
-        if (router.backstackSize == 1 && this !is SearchActivity &&
+        if (router.activeStack.size == 1 && this !is SearchActivity &&
             downloadManager.hasQueue() && !preferences.shownDownloadQueueTutorial().get()
         ) {
             if (!isBindingInitialized) return
@@ -1101,12 +1092,12 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
                 if (nav.selectedItemId != R.id.nav_recents) {
                     nav.selectedItemId = R.id.nav_recents
                 } else {
-                    router.popToRoot()
+                    router.popToActiveRoot()
                 }
                 if (intent.action == Constants.SHORTCUT_RECENTS) return true
                 nav.post {
                     val controller =
-                        router.backstack.firstOrNull()?.controller as? RecentsController
+                        router.activeStack.firstOrNull()?.controller as? RecentsController
                     controller?.tempJumpTo(
                         when (intent.action) {
                             SHORTCUT_RECENTLY_UPDATED -> RecentsViewType.Updates
@@ -1120,11 +1111,11 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
                 if (nav.selectedItemId != R.id.nav_browse) {
                     nav.selectedItemId = R.id.nav_browse
                 } else {
-                    router.popToRoot()
+                    router.popToActiveRoot()
                 }
                 nav.post {
                     val controller =
-                        router.backstack.firstOrNull()?.controller as? BrowseController
+                        router.activeStack.firstOrNull()?.controller as? BrowseController
                     controller?.showSheet()
                 }
             }
@@ -1151,10 +1142,10 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
             }
             SHORTCUT_DOWNLOADS -> {
                 nav.selectedItemId = R.id.nav_recents
-                router.popToRoot()
+                router.popToActiveRoot()
                 nav.post {
                     val controller =
-                        router.backstack.firstOrNull()?.controller as? RecentsController
+                        router.activeStack.firstOrNull()?.controller as? RecentsController
                     controller?.showSheet()
                 }
             }
@@ -1162,7 +1153,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
                 if (router.backstack.isEmpty()) nav.selectedItemId = R.id.nav_library
                 if (intent.scheme == "tachiyomi" && intent.data?.host == "add-repo") {
                     intent.data?.getQueryParameter("url")?.let { repoUrl ->
-                        router.popToRoot()
+                        router.popToActiveRoot()
                         router.pushController(ExtensionRepoController(repoUrl).withFadeTransaction())
                     }
                 }
@@ -1231,7 +1222,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
 
     protected open fun backPress() {
         val controller = router.backstack.lastOrNull()?.controller
-        if (if (router.backstackSize == 1) controller?.handleBack() != true else !router.handleBack()) {
+        if (if (router.activeStack.size == 1) controller?.handleBack() != true else !router.handleBack()) {
             if (preferences.backReturnsToStart().get() && this !is SearchActivity &&
                 startingTab() != nav.selectedItemId
             ) {
@@ -1273,23 +1264,6 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
 
     fun goToTab(@IdRes id: Int) {
         nav.selectedItemId = id
-    }
-
-    override fun onSaveInstanceState(outState: Bundle) {
-        outState.putBundle(
-            "oboro.rootStates",
-            Bundle().apply { rootStates.forEach { (id, state) -> putBundle(id.toString(), state) } },
-        )
-        super.onSaveInstanceState(outState)
-    }
-
-    private fun setRoot(controller: Controller, id: Int) {
-        router.setRoot(
-            com.bluelinelabs.conductor.RouterTransaction.with(controller)
-                .pushChangeHandler(SimpleSwapChangeHandler())
-                .popChangeHandler(SimpleSwapChangeHandler())
-                .tag(id.toString()),
-        )
     }
 
     override fun onPreparePanel(featureId: Int, view: View?, menu: Menu): Boolean {
@@ -1489,7 +1463,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
         }
         reEnableBackPressedCallBack()
         setFloatingToolbar(canShowFloatingToolbar(to))
-        val onRoot = router.backstackSize == 1
+        val onRoot = router.activeStack.size == 1
         val navIcon = if (onRoot) searchDrawable else backDrawable
         binding.toolbar.navigationIcon = if (onRoot) null else backDrawable
         binding.searchToolbar.navigationIcon = if (binding.appBar.useLargeToolbar) searchDrawable else navIcon

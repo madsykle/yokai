@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.base
 
+import eu.kanade.tachiyomi.ui.main.activeStack
 import android.content.Context
 import android.util.AttributeSet
 import android.widget.TextView
@@ -16,7 +17,7 @@ open class BaseToolbar @JvmOverloads constructor(context: Context, attrs: Attrib
 
     var router: Router? = null
     val onRoot: Boolean
-        get() = router?.backstackSize ?: 1 <= 1 && router?.activity !is SearchActivity
+        get() = router?.activeStack?.size ?: 1 <= 1 && router?.activity !is SearchActivity
 
     val canShowIncogOnMain: Boolean
         get() = router?.backstack?.lastOrNull()?.controller !is FloatingSearchInterface ||
