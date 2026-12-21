@@ -935,16 +935,20 @@ class RecentsController(bundle: Bundle? = null) :
             binding.downloadBottomSheet.dlBottomSheet.dismiss()
             if (isControllerVisible) {
                 activityBinding?.mainTabs?.let { tabs ->
-                    tabs.removeAllTabs()
                     tabs.clearOnTabSelectedListeners()
                     val selectedTab = presenter.viewType
-                    RecentsViewType.entries.forEach { viewType ->
-                        tabs.addTab(
-                            tabs.newTab().setText(activity?.getString(viewType.stringRes)).also { tab ->
-                                tab.view.compatToolTipText = null
-                            },
-                            viewType == selectedTab,
-                        )
+                    if (tabs.tabCount != RecentsViewType.entries.size) {
+                        tabs.removeAllTabs()
+                        RecentsViewType.entries.forEach { viewType ->
+                            tabs.addTab(
+                                tabs.newTab().setText(activity?.getString(viewType.stringRes)).also { tab ->
+                                    tab.view.compatToolTipText = null
+                                },
+                                viewType == selectedTab,
+                            )
+                        }
+                    } else if (tabs.selectedTabPosition != selectedTab.mainValue) {
+                        tabs.selectTab(tabs.getTabAt(selectedTab.mainValue))
                     }
                     tabs.addOnTabSelectedListener(
                         object : TabLayout.OnTabSelectedListener {
@@ -964,7 +968,7 @@ class RecentsController(bundle: Bundle? = null) :
         } else {
             val lastController = router.backstack.lastOrNull()?.controller
             if (lastController !is DialogController && lastController !is RecentsController) {
-                (activity as? MainActivity)?.showTabBar(show = false, animate = false)
+                (activity as? MainActivity)?.showTabBar(false)
             }
             snack?.dismiss()
         }

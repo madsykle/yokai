@@ -182,7 +182,6 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
 
     private val updateChecker by lazy { AppUpdateChecker() }
     private val isUpdaterEnabled = BuildConfig.INCLUDE_UPDATER
-    private var tabAnimation: ValueAnimator? = null
     private var searchBarAnimation: ValueAnimator? = null
     private var overflowDialog: Dialog? = null
     var currentToolbar: Toolbar? = null
@@ -562,7 +561,6 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
                 container.alpha = 1f
                 searchBarAnimation?.removeAllListeners()
                 searchBarAnimation?.cancel()
-                showTabBar(false, animate = false)
                 switchingTabs = true
                 try {
                     router.selectTab(id) {
@@ -576,7 +574,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
                     switchingTabs = false
                 }
                 val active = router.backstack.lastOrNull()?.controller
-                if (active !is RecentsController) showTabBar(false, animate = false)
+                if (active !is RecentsController) showTabBar(false)
                 searchBarAnimation?.removeAllListeners()
                 searchBarAnimation?.cancel()
                 binding.cardFrame.alpha = 1f
@@ -1475,6 +1473,13 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
             updateControllersWithSideNavChanges(from)
             nav.alpha = 1f
         } else {
+            if (switchingTabs && !hideBottomNav) {
+                animationSet?.cancel()
+                animationSet = null
+                nav.alpha = 1f
+                nav.isVisible = true
+                return
+            }
             animationSet?.cancel()
             animationSet = AnimatorSet()
             val alphaAnimation = ValueAnimator.ofFloat(
@@ -1521,39 +1526,10 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
         }
     }
 
-    fun showTabBar(show: Boolean, animate: Boolean = true) {
-        tabAnimation?.removeAllListeners()
-        tabAnimation?.cancel()
-        if (animate) {
-            if (show && !binding.tabsFrameLayout.isVisible) {
-                binding.tabsFrameLayout.alpha = 0f
-                binding.tabsFrameLayout.isVisible = true
-            }
-            val tA = ValueAnimator.ofFloat(
-                binding.tabsFrameLayout.alpha,
-                if (show) 1f else 0f,
-            )
-            tA.addUpdateListener { valueAnimator ->
-                binding.tabsFrameLayout.alpha = valueAnimator.animatedValue as Float
-            }
-            tA.doOnEnd {
-                binding.tabsFrameLayout.isVisible = show
-                if (!show) {
-                    binding.mainTabs.clearOnTabSelectedListeners()
-                    binding.mainTabs.removeAllTabs()
-                }
-            }
-            tA.duration = 100
-            tabAnimation = tA
-            tA.start()
-        } else {
-            binding.tabsFrameLayout.alpha = if (show) 1f else 0f
-            binding.tabsFrameLayout.isVisible = show
-            if (!show) {
-                binding.mainTabs.clearOnTabSelectedListeners()
-                binding.mainTabs.removeAllTabs()
-            }
-        }
+    fun showTabBar(show: Boolean) {
+        // Recents owns the strip. Keep its measured tabs but release the controller listener.
+        if (!show) binding.mainTabs.clearOnTabSelectedListeners()
+        binding.tabsFrameLayout.isVisible = show
     }
 
     private fun BadgeDrawable.updateQueueSize(queueSize: Int) {
