@@ -4,15 +4,15 @@
         <item
             android:checked="true"
             android:id="@+id/nav_library"
-            android:icon="@drawable/ic_library_selector_24dp"
+            android:icon="@drawable/oboro_library"
             android:title="@string/library" />
         <item
             android:id="@+id/nav_recents"
-            android:icon="@drawable/ic_recents_selector_24dp"
+            android:icon="@drawable/oboro_recents"
             android:title="@string/recents" />
         <item
             android:id="@+id/nav_browse"
-            android:icon="@drawable/ic_browse_selector_24dp"
+            android:icon="@drawable/oboro_browse"
             android:title="@string/browse" />
     </group>
 </menu>

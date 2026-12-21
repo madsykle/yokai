@@ -286,9 +286,9 @@
     </style>
 
     <style name="Widget.Tachiyomi.BottomNavigationView" parent="Widget.Material3.BottomNavigationView">
-        <item name="itemPaddingBottom">4dp</item>
-        <item name="itemPaddingTop">4dp</item>
-        <item name="android:minHeight">60dp</item>
+        <item name="itemPaddingBottom">6dp</item>
+        <item name="itemPaddingTop">6dp</item>
+        <item name="android:minHeight">64dp</item>
         <item name="itemIconTint">@color/bottom_nav_item_selector</item>
         <item name="itemRippleColor">@color/ripple_nav</item>
         <item name="itemTextColor">@color/bottom_nav_text_selector</item>

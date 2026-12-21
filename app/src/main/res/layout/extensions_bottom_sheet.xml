@@ -9,7 +9,7 @@
     android:background="@drawable/bottom_sheet_rounded_background"
     android:backgroundTint="?attr/colorPrimaryVariant"
     android:orientation="vertical"
-    app:behavior_peekHeight="60sp"
+    app:behavior_peekHeight="0dp"
     app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior">
 
     <androidx.constraintlayout.widget.ConstraintLayout

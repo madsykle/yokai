@@ -24,7 +24,7 @@ class OboroTabBar(context: Context, attrs: AttributeSet?) : BottomNavigationView
     }
 
     private val slop = ViewConfiguration.get(context).scaledTouchSlop
-    private val inset = 4f * resources.displayMetrics.density
+    private val inset = 5f * resources.displayMetrics.density
     private val bounds = Rect()
     private val lens = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x24FFFFFF }
     private var downX = 0f
@@ -173,7 +173,7 @@ class OboroTabBar(context: Context, attrs: AttributeSet?) : BottomNavigationView
                     center = target
                 } else {
                     slide = ValueAnimator.ofFloat(center, target).apply {
-                        duration = 240L
+                        duration = 195L
                         interpolator = android.view.animation.PathInterpolator(0.2f, 0.85f, 0.25f, 1f)
                         addUpdateListener {
                             center = it.animatedValue as Float
@@ -185,11 +185,11 @@ class OboroTabBar(context: Context, attrs: AttributeSet?) : BottomNavigationView
             }
             val visibleHeight = height - paddingBottom
             val mid = visibleHeight / 2f
-            val half = selected.width / 2f - inset + pressure * inset * 2.2f
-            val radius = mid - inset + pressure * inset * 1.9f
+            val half = selected.width / 2f - inset + pressure * inset * 1.8f
+            val radius = mid - inset + pressure * inset * 1.65f
             if (radius > 0f) {
-                lens.color = 0x24FFFFFF
-                lens.alpha = (36 + pressure * 24).toInt()
+                lens.color = 0xFF8DBFFF.toInt()
+                lens.alpha = (39 + pressure * 22).toInt()
                 canvas.drawRoundRect(center - half, mid - radius, center + half, mid + radius, radius, radius, lens)
                 if (pressure > 0f) {
                     // Draw the actual menu under a convex lens, preserving its icons, text and badges.

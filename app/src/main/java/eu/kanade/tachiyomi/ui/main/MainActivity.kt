@@ -498,7 +498,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
                 bottomNav.updatePadding(bottom = clearance)
                 bottomNav.backgroundTintList = null
                 bottomNav.background = android.graphics.drawable.InsetDrawable(
-                    yokai.presentation.theme.GlassMaterial.drawable(this, 30f),
+                    yokai.presentation.theme.GlassMaterial.drawable(this, 36f, 0xFF171719.toInt()),
                     0, 0, 0, clearance,
                 )
             }

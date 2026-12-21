@@ -47,7 +47,6 @@ import eu.kanade.tachiyomi.util.system.getBottomGestureInsets
 import eu.kanade.tachiyomi.util.system.getResourceColor
 import eu.kanade.tachiyomi.util.system.openInBrowser
 import eu.kanade.tachiyomi.util.system.rootWindowInsetsCompat
-import eu.kanade.tachiyomi.util.system.spToPx
 import eu.kanade.tachiyomi.util.view.activityBinding
 import eu.kanade.tachiyomi.util.view.checkHeightThen
 import eu.kanade.tachiyomi.util.view.collapse
@@ -150,7 +149,7 @@ class BrowseController :
             afterInsets = {
                 headerHeight = binding.sourceRecycler.paddingTop
                 binding.sourceRecycler.updatePaddingRelative(
-                    bottom = (activityBinding?.bottomNav?.height ?: it.getBottomGestureInsets()) + max(72.dpToPx, 58.spToPx),
+                    bottom = (activityBinding?.bottomNav?.height ?: it.getBottomGestureInsets()) + 12.dpToPx,
                 )
                 setBottomPadding()
                 deviceRadius = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -172,7 +171,7 @@ class BrowseController :
         binding.sourceRecycler.post {
             setBottomSheetTabs(if (binding.bottomSheet.root.sheetBehavior.isCollapsed()) 0f else 1f)
             binding.sourceRecycler.updatePaddingRelative(
-                bottom = (activityBinding?.bottomNav?.height ?: 0) + max(72.dpToPx, 58.spToPx),
+                bottom = (activityBinding?.bottomNav?.height ?: 0) + 12.dpToPx,
             )
             updateTitleAndMenu()
         }
@@ -440,11 +439,6 @@ class BrowseController :
     private fun setBottomPadding() {
         val bottomBar = activityBinding?.bottomNav
         val pad = bottomBar?.translationY?.minus(bottomBar.height) ?: 0f
-        val padding = max(
-            (-pad).toInt(),
-            view?.rootWindowInsetsCompat?.getBottomGestureInsets() ?: 0,
-        )
-        binding.bottomSheet.root.sheetBehavior?.peekHeight = max(68.dpToPx, 56.spToPx) + padding
         binding.bottomSheet.root.extensionFrameLayout?.binding?.fastScroller?.updateLayoutParams<ViewGroup.MarginLayoutParams> {
             bottomMargin = -pad.toInt()
         }
@@ -455,7 +449,7 @@ class BrowseController :
             bottom = (
                 activityBinding?.bottomNav?.height
                     ?: view?.rootWindowInsetsCompat?.getBottomGestureInsets() ?: 0
-                ) + max(72.dpToPx, 58.spToPx),
+                ) + 12.dpToPx,
         )
     }
 
@@ -714,8 +708,14 @@ class BrowseController :
      * Called to update adapter containing sources.
      */
     fun setSources(sources: List<IFlexible<*>>, lastUsed: SourceItem?) {
-        val hasOnlineSources = sources.any { it is SourceItem && it.source !is LocalSource }
-        adapter?.updateDataSet(if (hasOnlineSources) sources else sources + ExtensionShortcut(), false)
+        // One local source needs neither a language heading nor duplicate pinned/recent rows.
+        val local = sources.filterIsInstance<SourceItem>().firstOrNull { it.source is LocalSource }
+        val rows = if (local != null && sources.none { it is SourceItem && it.source !is LocalSource }) {
+            listOf(SourceItem(local.source), ExtensionShortcut())
+        } else {
+            listOf(ExtensionShortcut()) + sources
+        }
+        adapter?.updateDataSet(rows, false)
         setLastUsedSource(lastUsed)
         if (isControllerVisible) {
             activityBinding?.appBar?.lockYPos = false
@@ -727,7 +727,7 @@ class BrowseController :
      */
     fun setLastUsedSource(item: SourceItem?) {
         adapter?.removeAllScrollableHeaders()
-        if (item != null) {
+        if (item != null && item.source !is LocalSource) {
             adapter?.addScrollableHeader(item)
             adapter?.addScrollableHeader(LangItem(SourcePresenter.LAST_USED_KEY))
         }

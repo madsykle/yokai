@@ -49,6 +49,12 @@ class SourceHolder(view: View, val adapter: SourceAdapter) :
         ).apply {
             fillColor = ColorStateList.valueOf(itemView.context.getResourceColor(R.attr.colorSurface))
         }
+        val top = if (item.header == null) itemView.resources.getDimensionPixelSize(R.dimen.oboro_gutter) else 0
+        val params = itemView.layoutParams as? android.view.ViewGroup.MarginLayoutParams
+        if (params != null && params.topMargin != top) {
+            params.topMargin = top
+            itemView.layoutParams = params
+        }
         binding.sourceDivider.isVisible = !last
         binding.card.clipToOutline = true
         itemView.background = binding.card.background.constantState?.newDrawable()
@@ -66,6 +72,7 @@ class SourceHolder(view: View, val adapter: SourceAdapter) :
         }
 
         binding.sourcePin.apply {
+            isVisible = item.header != null
             imageTintList = ColorStateList.valueOf(
                 context.getResourceColor(
                     if (isPinned) {
@@ -87,10 +94,10 @@ class SourceHolder(view: View, val adapter: SourceAdapter) :
         }
 
         // Bind synchronously so a recycled row cannot receive the previous source's icon.
-        val icon = source.icon()
+        val icon = if (source.id == LocalSource.ID) null else source.icon()
         when {
             icon != null -> binding.sourceImage.setImageDrawable(icon)
-            source.id == LocalSource.ID -> binding.sourceImage.setImageResource(R.mipmap.ic_local_source)
+            source.id == LocalSource.ID -> binding.sourceImage.setImageResource(R.drawable.oboro_folder)
             else -> binding.sourceImage.setImageResource(R.drawable.ic_browse_outline_24dp)
         }
         binding.sourceLatest.contentDescription = "${binding.sourceLatest.text} · $sourceName"

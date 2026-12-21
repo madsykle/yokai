@@ -34,9 +34,6 @@
         <item name="android:textSize">13sp</item>
         <item name="android:textColor">@color/md_white_1000_76</item>
     </style>
-    <string name="oboro_online_sources">Online sources</string>
-    <string name="oboro_sources_hint">Extensions connect Oboro to online catalogues. Only use extensions from developers you trust.</string>
-    <string name="oboro_manage_extensions">Manage extensions</string>
     <string name="oboro_library_intro">Start your collection</string>
     <string name="oboro_library_hint">Find a series in Browse and add it to your library to keep it here.</string>
     <string name="oboro_recent_intro">Nothing here yet</string>
@@ -53,5 +50,11 @@
         <item name="android:gravity">start|center_vertical</item>
         <item name="android:background">?attr/selectableItemBackground</item>
         <item name="android:focusable">true</item>
+    </style>
+    <style name="OboroTabLabel" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:includeFontPadding">false</item>
     </style>
 </resources>

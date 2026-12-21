@@ -38,4 +38,11 @@ assert [item.get(android + "id") for item in recent_menu] == ["@+id/action_searc
 for action in ("download_item", "display_item", "settings_item", "incognito_mode_item"):
     navigation("layout/tachi_overflow_layout.xml", action)
 assert navigation("layout/library_controller.xml", "category_hopper_frame").get(android + "visibility") == "gone"
+sheet = ET.parse(res / "layout/extensions_bottom_sheet.xml").getroot()
+assert sheet.get(app + "behavior_peekHeight") == "0dp", "Browse should have only one bottom bar"
+shortcut = ET.parse(res / "layout/extension_shortcut.xml").getroot()
+assert [v.get(android + "text") for v in shortcut.iter("TextView")] == ["@string/extensions"]
+for item in ET.parse(res / "menu/bottom_navigation.xml").iter("item"):
+    icon = item.get(android + "icon").split("/")[-1]
+    assert ET.parse(res / "drawable" / (icon + ".xml")).getroot().tag == "vector"
 print("Navigation resource contracts passed")
