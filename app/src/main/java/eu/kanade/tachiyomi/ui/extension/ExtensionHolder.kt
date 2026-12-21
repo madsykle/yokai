@@ -102,6 +102,7 @@ class ExtensionHolder(view: View, val adapter: ExtensionAdapter) :
             extension.isNsfw -> itemView.context.getString(MR.strings.nsfw_short)
             else -> ""
         }.plusRepo(extension).uppercase(Locale.ROOT)
+        binding.warning.isVisible = binding.warning.text.isNotBlank()
         binding.installProgress.progress = item.sessionProgress ?: 0
         binding.installProgress.isVisible = item.sessionProgress != null
         binding.cancelButton.isVisible = item.sessionProgress != null
@@ -144,7 +145,11 @@ class ExtensionHolder(view: View, val adapter: ExtensionAdapter) :
 
     @Suppress("ResourceType")
     fun bindButton(item: ExtensionItem) = with(binding.extButton) {
-        if (item.installStep == InstallStep.Done) return@with
+        if (item.installStep == InstallStep.Done) {
+            binding.cancelButton.isVisible = false
+            binding.installProgress.isVisible = false
+            return@with
+        }
         isEnabled = true
         isClickable = true
         isActivated = false

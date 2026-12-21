@@ -48,13 +48,15 @@
         android:id="@+id/card"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="72dp"
-        android:paddingVertical="8dp"
+        android:minHeight="68dp"
+        android:paddingVertical="6dp"
         android:background="?attr/colorSurface"
         android:foreground="?attr/selectableItemBackground">
 
         <ImageView
             android:id="@+id/source_image"
+            android:background="@drawable/oboro_inset"
+            android:clipToOutline="true"
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:layout_marginStart="12dp"
@@ -66,21 +68,34 @@
             app:layout_constraintTop_toTopOf="parent"
             tools:src="@mipmap/ic_launcher_round" />
 
-        <TextView
-            android:id="@+id/title"
+        <LinearLayout
+            android:id="@+id/source_info"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="2"
             android:layout_marginStart="12dp"
-            android:paddingEnd="8dp"
-            android:textAppearance="?attr/textAppearanceBodyLarge"
-            android:textColor="?attr/colorOnBackground"
+            android:layout_marginEnd="6dp"
+            android:orientation="vertical"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@+id/source_latest"
-            app:layout_constraintStart_toEndOf="@+id/source_image"
-            app:layout_constraintTop_toTopOf="parent"
-            tools:text="Source title" />
+            app:layout_constraintStart_toEndOf="@id/source_image"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <TextView
+                android:id="@+id/title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/source_language"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/md_white_1000_76"
+                android:textSize="13sp" />
+        </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/source_latest"
@@ -92,6 +107,13 @@
             android:minHeight="@dimen/oboro_touch_target"
             android:minWidth="@dimen/oboro_touch_target"
             android:text="@string/latest"
+            android:textSize="13sp"
+            android:maxWidth="104dp"
+            android:paddingHorizontal="12dp"
+            android:insetTop="7dp"
+            android:insetBottom="7dp"
+            app:cornerRadius="20dp"
+            app:backgroundTint="@color/oboro_source_button"
             android:textAllCaps="false"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"
@@ -112,5 +134,13 @@
             app:layout_constraintTop_toTopOf="parent"
             android:contentDescription="@string/pin" />
 
+        <View
+            android:id="@+id/source_divider"
+            android:layout_width="0dp"
+            android:layout_height="0.5dp"
+            android:background="@color/divider"
+            app:layout_constraintStart_toStartOf="@id/source_info"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 </FrameLayout>

@@ -8,11 +8,10 @@ import com.google.android.material.shape.ShapeAppearanceModel
 import eu.kanade.tachiyomi.R
 import yokai.i18n.MR
 import yokai.util.lang.getString
-import dev.icerock.moko.resources.compose.stringResource
 import eu.kanade.tachiyomi.databinding.SourceItemBinding
 import eu.kanade.tachiyomi.source.LocalSource
 import eu.kanade.tachiyomi.source.icon
-import eu.kanade.tachiyomi.source.includeLangInName
+import eu.kanade.tachiyomi.util.system.LocaleHelper
 import eu.kanade.tachiyomi.ui.base.holder.BaseFlexibleViewHolder
 import eu.kanade.tachiyomi.util.system.getResourceColor
 import eu.kanade.tachiyomi.util.view.compatToolTipText
@@ -50,16 +49,21 @@ class SourceHolder(view: View, val adapter: SourceAdapter) :
         ).apply {
             fillColor = ColorStateList.valueOf(itemView.context.getResourceColor(R.attr.colorSurface))
         }
+        binding.sourceDivider.isVisible = !last
         binding.card.clipToOutline = true
         itemView.background = binding.card.background.constantState?.newDrawable()
         itemView.clipToOutline = true
 
         val underPinnedSection = item.header?.code?.equals(SourcePresenter.PINNED_KEY) ?: false
-        val underLastUsedSection = item.header?.code?.equals(SourcePresenter.LAST_USED_KEY) ?: false
         val isPinned = item.isPinned ?: underPinnedSection
-        val showLanguage = source.includeLangInName(adapter.enabledLanguages, adapter.extensionManager)
-        val sourceName = if (showLanguage && (underPinnedSection || underLastUsedSection)) source.toString() else source.name
+        val sourceName = source.name
         binding.title.text = sourceName
+        binding.sourceLanguage.isVisible = source.id != LocalSource.ID && source.lang.isNotBlank()
+        binding.sourceLanguage.text = if (binding.sourceLanguage.isVisible) {
+            LocaleHelper.getLocalizedDisplayName(source.lang)
+        } else {
+            null
+        }
 
         binding.sourcePin.apply {
             imageTintList = ColorStateList.valueOf(
@@ -82,15 +86,15 @@ class SourceHolder(view: View, val adapter: SourceAdapter) :
             )
         }
 
-        // Set circle letter image.
-        itemView.post {
-            val icon = source.icon()
-            when {
-                icon != null -> binding.sourceImage.setImageDrawable(icon)
-                item.source.id == LocalSource.ID -> binding.sourceImage.setImageResource(R.mipmap.ic_local_source)
-            }
+        // Bind synchronously so a recycled row cannot receive the previous source's icon.
+        val icon = source.icon()
+        when {
+            icon != null -> binding.sourceImage.setImageDrawable(icon)
+            source.id == LocalSource.ID -> binding.sourceImage.setImageResource(R.mipmap.ic_local_source)
+            else -> binding.sourceImage.setImageResource(R.drawable.ic_browse_outline_24dp)
         }
-
+        binding.sourceLatest.contentDescription = "${binding.sourceLatest.text} · $sourceName"
+        binding.sourcePin.contentDescription = "${binding.sourcePin.contentDescription} · $sourceName"
         binding.sourceLatest.isVisible = source.supportsLatest
     }
 
