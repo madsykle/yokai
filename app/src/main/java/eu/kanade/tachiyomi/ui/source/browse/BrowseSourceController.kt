@@ -197,13 +197,19 @@ open class BrowseSourceController(bundle: Bundle) :
         // Initialize adapter, scroll listener and recycler views
         adapter = FlexibleAdapter(null, this, false)
         setupRecycler(view)
-        binding.floatingBrowseBar.background = yokai.presentation.theme.GlassMaterial.drawable(view.context, 24f)
+        binding.floatingBrowseBar.background = yokai.presentation.theme.GlassMaterial.drawable(view.context, 34f, 0xFF171719.toInt())
 
         if (presenter.sourceFilters.isEmpty() && !presenter.source.supportsLatest) {
             binding.floatingBrowseBar.isVisible = false
         } else {
             binding.btnGroupFilter.isVisible = presenter.sourceFilters.isNotEmpty()
             binding.btnGroupLatest.isVisible = presenter.source.supportsLatest
+            binding.floatingBrowseBar.doOnLayout { bar ->
+                // Center the dock on larger screens without changing the list or its insets.
+                if (bar.width > 360.dpToPx) {
+                    bar.updateLayoutParams<ViewGroup.MarginLayoutParams> { width = 360.dpToPx }
+                }
+            }
         }
         val isFiltered = { !presenter.filtersMatchDefault() || presenter.query.isNotBlank() }
         binding.btnGroupPopular.setOnClickListener {
@@ -222,7 +228,7 @@ open class BrowseSourceController(bundle: Bundle) :
         }
         binding.btnGroupFilter.setOnClickListener {
             showFilters()
-            binding.btnGroupFilter.isChecked = isFiltered()
+            updatePopLatestIcons()
         }
         updatePopLatestIcons()
 
@@ -286,6 +292,7 @@ open class BrowseSourceController(bundle: Bundle) :
                 }
             }
         }
+        recycler.overScrollMode = View.OVER_SCROLL_NEVER
         recycler.clipToPadding = false
         recycler.setHasFixedSize(true)
         recycler.adapter = adapter

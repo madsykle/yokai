@@ -5,6 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent" >
     <androidx.recyclerview.widget.RecyclerView
+        android:overScrollMode="never"
         android:id="@+id/extension_prefs_recycler"
         android:clipToPadding="false"
         android:layout_width="match_parent"

@@ -7,6 +7,10 @@
     <style name="Theme"/>
 
     <style name="Theme.Base" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="actionOverflowMenuStyle">@style/OboroPopup</item>
+        <item name="popupMenuStyle">@style/OboroPopup</item>
+        <item name="android:overScrollMode">never</item>
+        <item name="android:scrollbars">none</item>
         <item name="android:forceDarkAllowed" tools:targetApi="29">false</item>
         <item name="android:enforceNavigationBarContrast" tools:targetApi="29">false</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>

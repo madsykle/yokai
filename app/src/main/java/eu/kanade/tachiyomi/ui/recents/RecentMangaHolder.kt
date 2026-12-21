@@ -112,17 +112,17 @@ class RecentMangaHolder(
         } && !item.mch.manga.isLocal()
 
         binding.cardLayout.updateLayoutParams<ConstraintLayout.LayoutParams> {
-            height = (if (isSmallUpdates) 40 else 80).dpToPx
-            width = (if (isSmallUpdates) 40 else 60).dpToPx
+            height = (if (isSmallUpdates) 48 else 80).dpToPx
+            width = (if (isSmallUpdates) 42 else 56).dpToPx
         }
         listOf(binding.title, binding.subtitle).forEach {
             it.updateLayoutParams<ConstraintLayout.LayoutParams> {
                 if (isSmallUpdates) {
-                    if (it == binding.title) topMargin = 5.dpToPx
+                    if (it == binding.title) topMargin = 10.dpToPx
                     endToStart = R.id.button_layout
                     endToEnd = -1
                 } else {
-                    if (it == binding.title) topMargin = 2.dpToPx
+                    if (it == binding.title) topMargin = 10.dpToPx
                     endToStart = -1
                     endToEnd = R.id.main_view
                 }
@@ -420,7 +420,7 @@ class RecentMangaHolder(
                 false
             }
         }
-        textLayout.updatePaddingRelative(start = if (isSmallUpdates) 64.dpToPx else 84.dpToPx)
+        textLayout.updatePaddingRelative(start = if (isSmallUpdates) 66.dpToPx else 80.dpToPx)
         updateDivider()
         root.transitionName = "recents sub chapter ${chapter.id ?: 0L} transition"
         root.tag = "sub ${chapter.id}"
@@ -450,7 +450,7 @@ class RecentMangaHolder(
 
     private fun RecentSubChapterItemBinding.updateDivider() {
         divider.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-            marginStart = if (isSmallUpdates) 64.dpToPx else 84.dpToPx
+            marginStart = if (isSmallUpdates) 66.dpToPx else 80.dpToPx
         }
     }
 

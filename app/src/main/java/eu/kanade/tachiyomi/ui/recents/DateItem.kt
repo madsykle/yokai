@@ -4,15 +4,12 @@ import android.text.format.DateUtils
 import android.view.View
 import android.widget.TextView
 import androidx.core.view.isVisible
-import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.RecyclerView
 import eu.davidea.flexibleadapter.FlexibleAdapter
 import eu.davidea.flexibleadapter.items.AbstractHeaderItem
 import eu.davidea.flexibleadapter.items.IFlexible
 import eu.davidea.viewholders.FlexibleViewHolder
 import eu.kanade.tachiyomi.R
-import eu.kanade.tachiyomi.util.system.dpToPx
-import eu.kanade.tachiyomi.util.system.spToPx
 import eu.kanade.tachiyomi.util.system.timeSpanFromNow
 import yokai.i18n.MR
 import yokai.util.lang.getString
@@ -59,22 +56,12 @@ class DateItem(val date: Date, val addedString: Boolean = false) : AbstractHeade
             val dateString = DateUtils.getRelativeTimeSpanString(item.date.time, now, DateUtils.DAY_IN_MILLIS)
             sectionText.text =
                 if (item.addedString) itemView.context.getString(MR.strings.fetched_, dateString) else dateString
-            lastUpdatedText.isVisible = false
-            if (bindingAdapterPosition == 0) {
-                sectionText.updatePadding(
-                    top = if (adapter.lastUpdatedTime > 0L) {
-                        lastUpdatedText.isVisible = true
-                        lastUpdatedText.text = lastUpdatedText.context.timeSpanFromNow(
-                            MR.strings.updates_last_update_info,
-                            adapter.lastUpdatedTime,
-                        )
-                        18.spToPx + 8.dpToPx
-                    } else {
-                        4.dpToPx
-                    },
+            lastUpdatedText.isVisible = bindingAdapterPosition == 0 && adapter.lastUpdatedTime > 0L
+            if (lastUpdatedText.isVisible) {
+                lastUpdatedText.text = lastUpdatedText.context.timeSpanFromNow(
+                    MR.strings.updates_last_update_info,
+                    adapter.lastUpdatedTime,
                 )
-            } else {
-                sectionText.updatePadding(18.dpToPx)
             }
         }
 

@@ -4,9 +4,12 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:minHeight="@dimen/oboro_touch_target"
-    android:paddingStart="?attr/listPreferredItemPaddingStart"
-    android:paddingEnd="?attr/listPreferredItemPaddingEnd"
-    android:background="?attr/selectableItemBackground"
+    android:paddingStart="12dp"
+    android:paddingEnd="12dp"
+    android:layout_marginHorizontal="12dp"
+    android:layout_marginVertical="1dp"
+    android:background="@drawable/oboro_inset"
+    android:foreground="?attr/selectableItemBackground"
     android:focusable="true">
 
     <RadioButton

@@ -6,7 +6,11 @@
     android:layout_height="wrap_content"
     android:minHeight="@dimen/oboro_touch_target"
     android:gravity="center_vertical"
-    android:background="@drawable/rect_ripple"
+    android:background="@drawable/oboro_inset"
+    android:foreground="?attr/selectableItemBackground"
+    android:layout_marginHorizontal="12dp"
+    android:layout_marginVertical="4dp"
+    android:clipToOutline="true"
     android:orientation="horizontal"
     android:paddingStart="?attr/listPreferredItemPaddingStart"
     android:paddingEnd="?attr/listPreferredItemPaddingEnd">
@@ -20,6 +24,7 @@
         android:maxLines="3"
         android:textAllCaps="false"
         android:textSize="16sp"
+        android:paddingVertical="10dp"
         android:textAppearance="?textAppearanceTitleMedium"
         android:textColor="?attr/colorOnBackground"
         tools:text="Header" />

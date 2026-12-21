@@ -23,7 +23,6 @@ import eu.kanade.tachiyomi.util.view.resetStrokeColor
 import eu.kanade.tachiyomi.util.view.setText
 import yokai.i18n.MR
 import yokai.util.lang.getString
-import java.util.*
 
 class ExtensionHolder(view: View, val adapter: ExtensionAdapter) :
     BaseFlexibleViewHolder(view, adapter) {
@@ -41,7 +40,6 @@ class ExtensionHolder(view: View, val adapter: ExtensionAdapter) :
 
     fun bind(item: ExtensionItem) {
         val extension = item.extension
-
 
         binding.date.isVisible = false
         if (extension is Extension.Installed && !extension.hasUpdate) {
@@ -79,7 +77,7 @@ class ExtensionHolder(view: View, val adapter: ExtensionAdapter) :
         binding.warning.text = when {
             extension.isNsfw -> itemView.context.getString(MR.strings.nsfw_short)
             else -> ""
-        }.plusRepo(extension).uppercase(Locale.ROOT)
+        }.plusRepo(extension)
         binding.warning.isVisible = binding.warning.text.isNotBlank()
         binding.installProgress.progress = item.sessionProgress ?: 0
         binding.installProgress.isVisible = item.sessionProgress != null

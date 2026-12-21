@@ -9,8 +9,8 @@
     <com.google.android.material.loadingindicator.LoadingIndicator
         android:id="@+id/progress"
         android:indeterminate="true"
-        android:layout_width="75dp"
-        android:layout_height="75dp"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
         android:layout_gravity="center" />
 
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -29,18 +29,65 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:clipToPadding="false"
+                android:overScrollMode="never"
                 android:background="?attr/background"
                 tools:listitem="@layout/recent_manga_item" />
 
         </FrameLayout>
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
-    <eu.kanade.tachiyomi.widget.EmptyView
+    <androidx.core.widget.NestedScrollView
         android:id="@+id/recents_empty_view"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_gravity="center"
-        android:visibility="gone"/>
+        android:fillViewport="true"
+        android:overScrollMode="never"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingHorizontal="32dp"
+            android:paddingVertical="20dp">
+
+            <ImageView
+                android:id="@+id/empty_art"
+                android:layout_width="104dp"
+                android:layout_height="88dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/recents_clock" />
+
+            <TextView
+                android:id="@+id/empty_message"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:maxWidth="290dp"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="19sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/empty_library"
+                style="@style/Theme.Widget.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:minHeight="48dp"
+                android:paddingHorizontal="20dp"
+                android:text="@string/library"
+                android:textAllCaps="false"
+                android:textColor="?attr/colorSecondary"
+                android:textSize="16sp"
+                app:backgroundTint="@color/oboro_source_button"
+                app:cornerRadius="24dp"
+                app:icon="@drawable/oboro_library"
+                app:iconTint="?attr/colorSecondary" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 
     <!-- Adding bottom sheet after main content -->
     <include layout="@layout/download_bottom_sheet"

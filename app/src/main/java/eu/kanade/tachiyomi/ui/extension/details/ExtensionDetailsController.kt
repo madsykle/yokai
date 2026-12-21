@@ -211,6 +211,7 @@ class ExtensionDetailsController(bundle: Bundle? = null) :
 
         val prefs = mutableListOf<Preference>()
         val block: (@DSL SwitchPreferenceCompat).() -> Unit = {
+            layoutResource = R.layout.oboro_extension_option
             key = source.preferenceKey() + "_enabled"
             title = when {
                 isMultiSource && !isMultiLangSingleSource -> source.toString()
@@ -259,10 +260,15 @@ class ExtensionDetailsController(bundle: Bundle? = null) :
             source.setupPreferenceScreen(newScreen)
 
             val dataStore = SharedPreferencesDataStore(source.sourcePreferences())
+            val defaultRow = Preference(context).layoutResource
             // Reparent the preferences
             while (newScreen.preferenceCount != 0) {
                 val pref = newScreen.getPreference(0)
-                pref.isIconSpaceReserved = true
+                pref.isIconSpaceReserved = false
+                if (pref.layoutResource == defaultRow && pref !is androidx.preference.DropDownPreference) {
+                    pref.layoutResource = R.layout.oboro_extension_option
+                    pref.isSingleLineTitle = false
+                }
                 pref.fragment = "source_${source.id}"
                 pref.order = Int.MAX_VALUE
                 pref.preferenceDataStore = dataStore

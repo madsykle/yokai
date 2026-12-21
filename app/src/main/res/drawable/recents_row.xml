@@ -1,0 +1,9 @@
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="?attr/colorControlHighlight">
+    <item>
+        <selector>
+            <item android:state_activated="true" android:drawable="@color/oboro_source_button" />
+            <item android:state_selected="true" android:drawable="@color/oboro_source_button" />
+            <item android:drawable="?attr/colorSurface" />
+        </selector>
+    </item>
+</ripple>

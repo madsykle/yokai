@@ -205,12 +205,11 @@
             tools:ignore="KeyboardInaccessibleWidget">
             <com.google.android.material.tabs.TabLayout
                 android:id="@+id/main_tabs"
-                style="@style/Theme.Widget.Tabs.Highlight"
+                style="@style/OboroRecentsSegments"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_marginEnd="12dp"
-                android:background="@drawable/oboro_group"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"

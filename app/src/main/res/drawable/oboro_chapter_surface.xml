@@ -1,0 +1,12 @@
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="?attr/colorControlHighlight">
+    <item>
+        <selector>
+            <item android:state_activated="true" android:drawable="@color/oboro_chapter_selection" />
+            <item android:state_selected="true" android:drawable="@color/oboro_chapter_selection" />
+            <item>
+                <shape><solid android:color="?attr/colorSurface" /></shape>
+            </item>
+        </selector>
+    </item>
+</ripple>

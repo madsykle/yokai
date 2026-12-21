@@ -7,7 +7,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bottom_sheet_rounded_background"
-    android:backgroundTint="?attr/colorPrimaryVariant"
+    android:backgroundTint="?attr/background"
     android:orientation="vertical"
     app:behavior_peekHeight="0dp"
     app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior">
@@ -17,7 +17,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@drawable/bottom_sheet_rounded_background"
-        android:backgroundTint="?attr/colorPrimaryVariant"
+        android:backgroundTint="?attr/background"
         android:orientation="vertical"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -65,7 +65,8 @@
                 android:maxLines="1"
                 android:text="@string/extensions"
                 android:textColor="?actionBarTintColor"
-                android:textSize="20sp"
+                android:textSize="18sp"
+                android:fontFamily="sans-serif-medium"
                 tools:drawableEnd="@drawable/ic_arrow_drop_down_24dp"
                 tools:drawableStart="@drawable/ic_blank_24dp"
                 tools:text="Title Text" />
@@ -75,6 +76,9 @@
             android:id="@+id/tabs"
             style="@style/Theme.Widget.Tabs.Highlight"
             android:layout_marginHorizontal="16dp"
+            android:layout_marginBottom="8dp"
+            android:minHeight="48dp"
+            app:tabIndicator="@drawable/oboro_extension_indicator"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@drawable/oboro_group"
@@ -90,6 +94,7 @@
 
     <androidx.viewpager.widget.ViewPager
         android:id="@+id/pager"
+        android:overScrollMode="never"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 </eu.kanade.tachiyomi.ui.extension.ExtensionBottomSheet>

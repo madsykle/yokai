@@ -11,9 +11,6 @@ import android.view.RoundedCorner
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.BackEventCompat
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.HistoryToggleOff
-import androidx.compose.material.icons.filled.SearchOff
 import androidx.core.view.WindowInsetsCompat.Type.systemBars
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
@@ -89,7 +86,6 @@ import eu.kanade.tachiyomi.util.view.smoothScrollToTop
 import eu.kanade.tachiyomi.util.view.snack
 import eu.kanade.tachiyomi.util.view.updateGradiantBGRadius
 import eu.kanade.tachiyomi.util.view.withFadeTransaction
-import eu.kanade.tachiyomi.widget.EmptyView
 import eu.kanade.tachiyomi.widget.LinearLayoutManagerAccurateOffset
 import java.util.Locale
 import kotlin.math.max
@@ -179,6 +175,9 @@ class RecentsController(bundle: Bundle? = null) :
      */
     override fun onViewCreated(view: View) {
         super.onViewCreated(view)
+        binding.emptyLibrary.setOnClickListener {
+            (activity as? MainActivity)?.goToTab(R.id.nav_library)
+        }
         // Initialize adapter
         val isReturning = this::adapter.isInitialized
         adapter = RecentMangaAdapter(this)
@@ -187,7 +186,7 @@ class RecentsController(bundle: Bundle? = null) :
         binding.recycler.layoutManager = LinearLayoutManagerAccurateOffset(view.context)
         binding.recycler.setHasFixedSize(true)
         binding.recycler.recycledViewPool.setMaxRecycledViews(0, 0)
-        binding.recycler.addItemDecoration(RecentMangaDivider(view.context))
+        binding.recycler.addItemDecoration(RecentMangaDivider())
         adapter.isSwipeEnabled = true
         adapter.itemTouchHelperCallback.setSwipeFlags(
             if (view.resources.isLTR) ItemTouchHelper.LEFT else ItemTouchHelper.RIGHT,
@@ -601,36 +600,19 @@ class RecentsController(bundle: Bundle? = null) :
         } else if (presenter.viewType != RecentsViewType.GroupedAll) {
             resetProgressItem()
         }
+        binding.recentsEmptyView.isVisible = recents.isEmpty()
         if (recents.isEmpty()) {
-            binding.recentsEmptyView.show(
-                if (!isSearching()) {
-                    Icons.Filled.HistoryToggleOff
-                } else {
-                    Icons.Filled.SearchOff
-                },
-                if (isSearching()) {
-                    MR.strings.no_results_found
-                } else {
-                    when (presenter.viewType) {
-                        RecentsViewType.Updates -> MR.strings.no_recent_chapters
-                        RecentsViewType.History -> MR.strings.no_recently_read_manga
-                        else -> MR.strings.no_recent_read_updated_manga
-                    }
-                },
-                actions = if (isSearching()) {
-                    emptyList()
-                } else {
-                    listOf(
-                        EmptyView.Action(MR.strings.library) {
-                            activityBinding?.let { main ->
-                                (main.bottomNav ?: main.sideNav)?.selectedItemId = R.id.nav_library
-                            }
-                        },
-                    )
+            val searching = isSearching()
+            binding.emptyLibrary.isVisible = !searching
+            binding.emptyArt.isVisible = !searching
+            binding.emptyMessage.text = binding.root.context.getString(
+                when {
+                    searching -> MR.strings.no_results_found
+                    presenter.viewType == RecentsViewType.Updates -> MR.strings.no_recent_chapters
+                    presenter.viewType == RecentsViewType.History -> MR.strings.no_recently_read_manga
+                    else -> MR.strings.no_recent_read_updated_manga
                 },
             )
-        } else {
-            binding.recentsEmptyView.hide()
         }
         val isSearchExpanded = activityBinding?.searchToolbar?.isSearchExpanded == true
         if (shouldMoveToTop) {

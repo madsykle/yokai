@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bottom_sheet_rounded_background"
-    android:elevation="7dp"
+    android:elevation="0dp"
     android:orientation="vertical"
     app:behavior_peekHeight="60dp"
     app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior">
@@ -43,7 +43,7 @@
                 android:layout_marginTop="2dp"
                 android:clipToPadding="false"
                 android:fadingEdgeLength="20dp"
-                android:paddingTop="8dp"
+                android:paddingTop="12dp"
                 android:paddingBottom="6dp"
                 android:requiresFadingEdge="horizontal"
                 android:scrollbars="none">
@@ -60,16 +60,16 @@
                     <ImageView
                         android:id="@+id/filter_button"
                         android:layout_width="48dp"
-                        android:layout_height="32dp"
+                        android:layout_height="48dp"
                         android:layout_marginStart="10dp"
                         android:layout_marginEnd="10dp"
-                        android:background="@drawable/round_clear_border"
+                        android:background="@drawable/oboro_inset"
                         android:clickable="true"
                         android:contentDescription="@string/filter"
                         android:focusable="true"
-                        android:padding="4dp"
+                        android:padding="12dp"
                         android:src="@drawable/ic_filter_list_24dp"
-                        app:tint="@color/gray_button" />
+                        app:tint="?attr/colorSecondary" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/clear_filters_button"
@@ -77,7 +77,7 @@
                         android:layout_width="wrap_content"
                         android:paddingTop="0dp"
                         android:paddingBottom="0dp"
-                        android:layout_height="32dp"
+                        android:layout_height="48dp"
                         android:maxLines="1"
                         android:text="@string/clear_filters"
                         android:textColor="?attr/colorSecondary" />
@@ -101,7 +101,7 @@
                     android:text="@string/group_library_by"
                     android:textColor="?attr/colorOnBackground"
                     app:icon="@drawable/ic_label_outline_24dp"
-                    app:iconTint="?attr/colorOnBackground" />
+                    app:iconTint="?attr/colorSecondary" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/expand_categories"
@@ -112,7 +112,7 @@
                     android:text="@string/expand_all_categories"
                     android:textColor="?attr/colorOnBackground"
                     app:icon="@drawable/ic_expand_more_24dp"
-                    app:iconTint="?attr/colorOnBackground" />
+                    app:iconTint="?attr/colorSecondary" />
             </LinearLayout>
 
             <LinearLayout
@@ -131,7 +131,7 @@
                     android:text="@string/display_options"
                     android:textColor="?attr/colorOnBackground"
                     app:icon="@drawable/ic_tune_24dp"
-                    app:iconTint="?attr/colorOnBackground" />
+                    app:iconTint="?attr/colorSecondary" />
 
             </LinearLayout>
         </LinearLayout>

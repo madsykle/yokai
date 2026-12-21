@@ -44,9 +44,6 @@ class SourceHolder(view: View, val adapter: SourceAdapter) :
             else -> LocaleHelper.getSourceDisplayName(source.lang, itemView.context)
         }
 
-        // Set circle letter image.
-        itemView.post {
-            binding.sourceImage.setImageDrawable(source.icon())
-        }
+        binding.sourceImage.setImageDrawable(source.icon())
     }
 }

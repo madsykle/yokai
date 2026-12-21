@@ -37,7 +37,6 @@ import eu.kanade.tachiyomi.ui.base.holder.BaseFlexibleViewHolder
 import eu.kanade.tachiyomi.util.isLocal
 import eu.kanade.tachiyomi.util.lang.toNormalized
 import eu.kanade.tachiyomi.util.system.getResourceColor
-import eu.kanade.tachiyomi.util.view.resetStrokeColor
 import io.noties.markwon.Markwon
 import io.noties.markwon.SoftBreakAddsNewLinePlugin
 import yokai.i18n.MR
@@ -297,6 +296,7 @@ class MangaHeaderHolder(
         } else {
             binding.mangaAuthor.text = listOfNotNull(manga.author?.trim(), manga.artist?.trim()).joinToString(", ")
         }
+        binding.mangaAuthor.isVisible = binding.mangaAuthor.text.isNotBlank()
         setDescription()
 
         binding.mangaSummary.post {
@@ -444,7 +444,7 @@ class MangaHeaderHolder(
         with(binding.mangaGenresTags) {
             removeAllViews()
             val textColor = context.getResourceColor(AR.attr.textColorSecondary)
-            val colorStateList = ColorStateList.valueOf(context.getResourceColor(R.attr.background))
+            val colorStateList = ColorStateList.valueOf(context.getResourceColor(R.attr.colorPrimaryVariant))
             if (manga.genre.isNullOrBlank().not()) {
                 (manga.getGenres() ?: emptyList()).map { genreText ->
                     val chip = LayoutInflater.from(binding.root.context).inflate(
@@ -490,9 +490,7 @@ class MangaHeaderHolder(
             strokeColor = ColorStateList.valueOf(Color.TRANSPARENT)
         } else {
             stateListAnimator = null
-            resetStrokeColor()
-            backgroundTintList =
-                ColorStateList.valueOf(context.getResourceColor(R.attr.background))
+            backgroundTintList = ColorStateList.valueOf(Color.TRANSPARENT)
         }
     }
 

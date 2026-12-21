@@ -27,29 +27,30 @@
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/cover_card"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
+        app:layout_constraintDimensionRatio="H,2:3"
         android:layout_marginStart="16dp"
-        android:layout_marginTop="16dp"
-        app:cardCornerRadius="@dimen/oboro_panel_radius"
+        android:layout_marginTop="14dp"
+        app:cardCornerRadius="14dp"
+        app:cardBackgroundColor="?attr/colorSurface"
+        app:strokeColor="@color/divider"
         app:cardElevation="0dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/top_view"
         app:layout_constraintWidth_max="160dp"
         app:layout_constraintWidth_min="80dp"
-        app:layout_constraintWidth_percent="0.28"
-        app:strokeWidth="0dp">
+        app:layout_constraintWidth_percent="0.34"
+        app:strokeWidth="0.5dp">
 
         <ImageView
             android:id="@+id/manga_cover"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:adjustViewBounds="true"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop"
             android:clickable="true"
             android:contentDescription="@string/cover_of_image"
             android:focusable="true"
             android:foreground="?android:attr/selectableItemBackground"
-            android:minHeight="120dp"
-            android:maxHeight="300dp"
             tools:src="@mipmap/ic_launcher" />
     </com.google.android.material.card.MaterialCardView>
 
@@ -64,7 +65,9 @@
         android:gravity="center_vertical"
         android:letterSpacing="-0.02"
         android:textIsSelectable="false"
-        android:textSize="26sp"
+        android:includeFontPadding="false"
+        android:textColor="?attr/colorOnSurface"
+        android:textSize="24sp"
         android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/cover_card"
@@ -73,6 +76,8 @@
 
     <TextView
         android:id="@+id/manga_author"
+        android:textSize="15sp"
+        android:includeFontPadding="false"
         style="?textAppearanceLabelLarge"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
@@ -88,6 +93,9 @@
 
     <TextView
         android:id="@+id/manga_status"
+        android:textColor="?attr/colorSecondary"
+        android:fontFamily="sans-serif-medium"
+        android:textSize="13sp"
         style="?textAppearanceBodySecondary"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
@@ -101,6 +109,8 @@
 
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/manga_source"
+        android:textSize="13sp"
+        android:textColor="?android:attr/textColorSecondary"
         style="?textAppearanceBodySecondary"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
@@ -117,77 +127,80 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         app:barrierDirection="bottom"
-        app:constraint_referenced_ids="manga_source,cover_card" />
+        app:constraint_referenced_ids="title,manga_author,manga_status,manga_source,cover_card" />
 
-    <HorizontalScrollView
+    <FrameLayout
         android:id="@+id/sub_button_scroll"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:clipToPadding="false"
-        android:requiresFadingEdge="horizontal"
-        android:scrollbars="none"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="18dp"
+        android:background="@drawable/oboro_group"
+        android:clipToOutline="true"
+        android:padding="4dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/bottom_line">
 
         <LinearLayout
             android:id="@+id/button_layout"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:baselineAligned="false"
             android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp">
+            android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/favorite_button"
-                style="@style/Widget.Tachiyomi.Button.OutlinedButton.Icon"
-                android:minHeight="48dp"
+                style="@style/OboroDetailsAction"
                 android:text="@string/add_to_library"
-                app:icon="@drawable/ic_heart_outline_24dp"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Oboro.Panel" />
+                app:icon="@drawable/ic_heart_outline_24dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/track_button"
-                style="@style/Widget.Tachiyomi.Button.OutlinedButton.Icon"
-                android:layout_marginStart="8dp"
-                android:minHeight="48dp"
+                style="@style/OboroDetailsAction"
+                android:layout_marginStart="4dp"
                 android:text="@string/tracking"
-                app:icon="@drawable/ic_sync_24dp"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Oboro.Panel" />
+                app:icon="@drawable/ic_sync_24dp" />
 
             <ImageView
                 android:id="@+id/webview_button"
-                style="@style/Theme.Widget.CustomImageButton"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
-                android:layout_marginStart="8dp"
+                android:layout_marginStart="4dp"
+                android:background="@drawable/round_ripple"
                 android:contentDescription="@string/open_in_webview"
-                android:padding="12dp"
+                android:padding="13dp"
                 android:src="@drawable/ic_open_in_webview_24dp"
                 android:tooltipText="@string/open_in_webview" />
 
             <ImageView
                 android:id="@+id/share_button"
-                style="@style/Theme.Widget.CustomImageButton"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
+                android:background="@drawable/round_ripple"
                 android:contentDescription="@string/share"
-                android:padding="12dp"
+                android:padding="13dp"
                 android:src="@drawable/ic_share_24dp"
                 android:tooltipText="@string/share" />
         </LinearLayout>
-    </HorizontalScrollView>
+    </FrameLayout>
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/start_reading_button"
+        android:textAllCaps="false"
+        android:textSize="16sp"
+        android:letterSpacing="0"
+        android:fontFamily="sans-serif-medium"
+        app:cornerRadius="26dp"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
         android:layout_marginTop="8dp"
         android:layout_marginEnd="16dp"
         android:minHeight="56dp"
+        android:insetTop="2dp"
+        android:insetBottom="2dp"
         android:paddingTop="12dp"
         android:paddingBottom="12dp"
         android:text="@string/start_reading"
@@ -224,7 +237,8 @@
         android:layout_marginTop="16dp"
         android:layout_marginEnd="32dp"
         android:text="@string/description"
-        android:textSize="17sp"
+        android:textSize="18sp"
+        android:textColor="?attr/colorOnSurface"
         android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -240,7 +254,9 @@
         android:layout_marginEnd="32dp"
         android:clickable="true"
         android:focusable="true"
-        android:lineSpacingExtra="3dp"
+        android:lineSpacingExtra="4dp"
+        android:textColor="@color/md_white_1000_76"
+        android:textSize="15sp"
         android:maxLines="3"
         android:minHeight="48dp"
         app:layout_constraintEnd_toEndOf="parent"
@@ -308,14 +324,14 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         app:barrierDirection="bottom"
-        app:barrierMargin="8dp"
+        app:barrierMargin="12dp"
         app:constraint_referenced_ids="manga_summary,more_button,manga_genres_tags,less_button" />
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/chapter_layout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="14dp"
         android:minHeight="56dp"
         android:background="@drawable/list_item_selector"
         android:tooltipText="@string/sort_and_filter"
@@ -333,7 +349,8 @@
             android:layout_marginTop="12dp"
             android:layout_marginBottom="12dp"
             android:text="@string/chapters"
-            android:textSize="20sp"
+            android:textSize="21sp"
+            android:letterSpacing="-0.02"
             android:textStyle="bold"
             app:layout_constraintBottom_toTopOf="@id/filters_text"
             app:layout_constraintEnd_toStartOf="@id/filter_button"
@@ -347,7 +364,8 @@
             android:layout_marginEnd="8dp"
             android:contentDescription="@string/sort_and_filter"
             android:padding="12dp"
-            android:src="@drawable/ic_filter_list_24dp"
+            android:src="@drawable/ic_tune_24dp"
+            android:background="@drawable/round_ripple"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:tint="?attr/colorSecondary" />

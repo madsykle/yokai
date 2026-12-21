@@ -18,11 +18,7 @@ class MigrationSourceHolder(view: View, val adapter: MigrationSourceAdapter) :
 
     fun bind(source: HttpSource, sourceEnabled: Boolean) {
         binding.title.text = source.nameBasedOnEnabledLanguages(adapter.enabledLanguages, adapter.extensionManager)
-        // Update circle letter image.
-        itemView.post {
-            val icon = source.icon()
-            if (icon != null) binding.sourceImage.setImageDrawable(icon)
-        }
+        binding.sourceImage.setImageDrawable(source.icon())
 
         if (sourceEnabled) {
             binding.title.alpha = 1.0f

@@ -1,0 +1,44 @@
+<resources>
+    <style name="OboroRecentsTab" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="OboroRecentsSegments" parent="Theme.Widget.Tabs.Highlight">
+        <item name="android:background">@drawable/recents_segment_track</item>
+        <item name="tabIndicator">@drawable/recents_segment</item>
+        <item name="tabIndicatorColor">#3A3A3C</item>
+        <item name="tabTextAppearance">@style/OboroRecentsTab</item>
+        <item name="tabSelectedTextAppearance">@style/OboroRecentsTab</item>
+        <item name="tabTextColor">#B3B3BA</item>
+        <item name="tabSelectedTextColor">#FFFFFF</item>
+        <item name="tabPaddingStart">3dp</item>
+        <item name="tabPaddingEnd">3dp</item>
+        <item name="tabMinWidth">0dp</item>
+        <item name="tabIndicatorAnimationMode">linear</item>
+        <item name="tabIndicatorAnimationDuration">160</item>
+    </style>
+    <style name="RecentsOption" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">50dp</item>
+        <item name="android:paddingHorizontal">14dp</item>
+        <item name="android:paddingVertical">9dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="switchPadding">12dp</item>
+    </style>
+    <style name="RecentsGroup" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:background">@drawable/oboro_inset</item>
+        <item name="android:clipToOutline">true</item>
+        <item name="android:divider">@drawable/recents_divider</item>
+        <item name="android:dividerPadding">14dp</item>
+        <item name="android:showDividers">middle</item>
+    </style>
+</resources>

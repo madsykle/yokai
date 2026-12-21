@@ -1,5 +1,7 @@
 package yokai.presentation.theme
 
+import androidx.compose.foundation.LocalOverscrollFactory
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
@@ -43,6 +45,8 @@ fun YokaiTheme(content: @Composable () -> Unit) {
             large = RoundedCornerShape(24.dp),
             extraLarge = RoundedCornerShape(24.dp),
         ),
-        content = content,
+        content = {
+            CompositionLocalProvider(LocalOverscrollFactory provides null, content = content)
+        },
     )
 }

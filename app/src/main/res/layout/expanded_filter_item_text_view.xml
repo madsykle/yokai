@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.textview.MaterialTextView android:textAppearance="?textAppearanceBodyLarge"
-    android:paddingStart="12dp"
+    android:paddingStart="16dp"
+    android:drawableEnd="@drawable/oboro_filter_check"
+    android:drawableTint="?attr/colorSecondaryVariant"
+    android:drawablePadding="12dp"
+    android:focusable="true"
+    android:textSize="16sp"
     android:paddingEnd="12dp"
     android:minHeight="48dp"
     android:gravity="center_vertical"

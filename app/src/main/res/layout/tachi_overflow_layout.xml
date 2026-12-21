@@ -1,115 +1,162 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:background="@android:color/transparent"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
-
-    <View
-        android:id="@+id/touch_outside"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
-        android:layout_width="0dp"
-        android:layout_height="0dp"/>
-
-    <com.google.android.material.card.MaterialCardView
-        android:id="@+id/overflow_card_view"
-        android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bottom_sheet_rounded_background"
+    android:overScrollMode="never"
+    android:scrollbars="none">
+    <LinearLayout
+        android:id="@+id/actions"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:layout_constrainedHeight="true"
-        app:layout_constrainedWidth="true"
-        app:strokeWidth="1dp"
-        app:strokeColor="@color/divider"
-        android:layout_marginStart="24dp"
-        android:layout_marginEnd="14dp"
-        app:cardBackgroundColor="?attr/colorSurface"
-        app:cardCornerRadius="@dimen/oboro_sheet_radius"
-        app:cardElevation="0dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="1.0"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintVertical_bias="0.0"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintWidth_max="300dp">
-
-        <androidx.core.widget.NestedScrollView
-            android:id="@+id/scroll_view"
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="16dp"
+        android:orientation="vertical">
+        <View
+            android:layout_width="36dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/draggable_pill"
+            android:alpha="0.38" />
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-
+            android:layout_height="wrap_content"
+            android:layout_marginVertical="6dp"
+            android:gravity="center_vertical">
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:paddingStart="4dp"
+                android:paddingEnd="8dp"
+                android:text="@string/more"
+                android:textStyle="bold"
+                android:textSize="24sp"
+                android:textColor="?attr/colorOnSurface" />
+            <ImageButton
+                android:id="@+id/close_menu"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:padding="13dp"
+                android:src="@drawable/ic_close_24dp"
+                android:background="@drawable/round_ripple"
+                android:contentDescription="@string/close"
+                app:tint="?android:attr/textColorSecondary" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/recent_actions"
+            style="@style/OboroActionGroup"
+            android:visibility="gone">
+            <TextView
+                android:id="@+id/download_item"
+                style="@style/OboroMenuAction"
+                android:drawableStart="@drawable/ic_file_download_24dp"
+                android:text="@string/download_queue" />
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0.5dp"
+                android:layout_marginStart="54dp"
+                android:background="@color/divider" />
+            <TextView
+                android:id="@+id/display_item"
+                style="@style/OboroMenuAction"
+                android:drawableStart="@drawable/ic_tune_24dp"
+                android:text="@string/display_options" />
+        </LinearLayout>
+        <LinearLayout style="@style/OboroActionGroup">
+            <TextView
+                android:id="@+id/settings_item"
+                style="@style/OboroMenuAction"
+                android:drawableStart="@drawable/ic_outline_settings_24dp"
+                android:text="@string/settings" />
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0.5dp"
+                android:layout_marginStart="54dp"
+                android:background="@color/divider" />
+            <TextView
+                android:id="@+id/stats_item"
+                style="@style/OboroMenuAction"
+                android:drawableStart="@drawable/ic_query_stats_24dp"
+                android:text="@string/stats" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/incognito_row"
+            style="@style/OboroActionGroup"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:foreground="?attr/selectableItemBackground"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="12dp">
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_glasses_24dp"
+                app:tint="?attr/colorSecondary" />
             <LinearLayout
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_marginEnd="8dp"
+                android:orientation="vertical">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/incognito_mode"
+                    android:textSize="16sp"
+                    android:textColor="?attr/colorOnSurface" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="@string/pauses_reading_history"
+                    android:textSize="13sp"
+                    android:textColor="?android:attr/textColorSecondary" />
+            </LinearLayout>
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/incognito_mode_item"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/incognito_mode" />
+        </LinearLayout>
+        <LinearLayout style="@style/OboroActionGroup">
+            <TextView
+                android:id="@+id/help_item"
+                style="@style/OboroMenuAction"
+                android:drawableStart="@drawable/ic_help_outline_24dp"
+                android:text="@string/help" />
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0.5dp"
+                android:layout_marginStart="54dp"
+                android:background="@color/divider" />
+            <LinearLayout
+                android:id="@+id/about_item"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="8dp">
-
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/incognito_mode_item"
-                    android:layout_width="match_parent"
+                android:gravity="center_vertical"
+                android:focusable="true"
+                android:background="?attr/selectableItemBackground">
+                <TextView
+                    style="@style/OboroMenuAction"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:focusable="false"
+                    android:background="@null"
+                    android:drawableStart="@drawable/ic_info_outline_24dp"
+                    android:text="@string/about" />
+                <TextView
+                    android:id="@+id/version"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:minHeight="60dp"
-                    android:background="@drawable/oboro_inset"
-                    android:paddingHorizontal="12dp"
-                    android:paddingVertical="10dp"
-                    android:textSize="15sp"
-                    android:textColor="?attr/colorOnSurface"
-                    android:drawableStart="@drawable/ic_glasses_24dp"
-                    android:drawablePadding="10dp"
-                    android:drawableTint="?attr/colorSecondary"
-                    app:switchPadding="8dp" />
-
-                <LinearLayout
-                    android:id="@+id/recent_actions"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:visibility="gone">
-                    <TextView
-                        android:id="@+id/download_item"
-                        style="@style/OboroMenuAction"
-                        android:text="@string/download_queue"
-                        android:drawableEnd="@drawable/ic_file_download_24dp" />
-                    <TextView
-                        android:id="@+id/display_item"
-                        style="@style/OboroMenuAction"
-                        android:text="@string/display_options"
-                        android:drawableEnd="@drawable/ic_tune_24dp" />
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="0.5dp"
-                    android:layout_marginHorizontal="12dp"
-                    android:background="@color/divider" />
-                </LinearLayout>
-                <TextView
-                    android:id="@+id/settings_item"
-                    style="@style/OboroMenuAction"
-                    android:text="@string/settings"
-                    android:drawableEnd="@drawable/ic_outline_settings_24dp" />
-                <TextView
-                    android:id="@+id/stats_item"
-                    style="@style/OboroMenuAction"
-                    android:text="@string/stats"
-                    android:drawableEnd="@drawable/ic_query_stats_24dp" />
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="0.5dp"
-                    android:layout_marginHorizontal="12dp"
-                    android:background="@color/divider" />
-                <TextView
-                    android:id="@+id/help_item"
-                    style="@style/OboroMenuAction"
-                    android:text="@string/help"
-                    android:drawableEnd="@drawable/ic_help_outline_24dp" />
-                <TextView
-                    android:id="@+id/about_item"
-                    style="@style/OboroMenuAction"
-                    android:text="@string/about"
-                    android:drawableEnd="@drawable/ic_info_outline_24dp" />
+                    android:layout_marginEnd="16dp"
+                    android:textSize="13sp"
+                    android:textColor="?android:attr/textColorSecondary" />
             </LinearLayout>
-        </androidx.core.widget.NestedScrollView>
-    </com.google.android.material.card.MaterialCardView>
-</androidx.constraintlayout.widget.ConstraintLayout>
+        </LinearLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

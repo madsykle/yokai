@@ -159,16 +159,9 @@
         <item name="paddingRightSystemWindowInsets">false</item>
     </style>
 
-    <style name="OverflowDialogTheme" parent="BottomSheetDialogTheme">
-        <item name="android:windowAnimationStyle">@style/Theme.Widget.Animation.DropFromAbove</item>
-        <item name="android:windowIsTranslucent">true</item>
-        <item name="android:windowBlurBehindEnabled" tools:targetApi="31">true</item>
-        <item name="android:windowBlurBehindRadius" tools:targetApi="31">10dp</item>
-    </style>
-
-    <style name="Theme.Widget.Animation.DropFromAbove" parent="android:Animation">
-        <item name="android:windowEnterAnimation">@anim/fade_in_grow_from_top</item>
-        <item name="android:windowExitAnimation">@anim/fade_out_short</item>
+    <style name="OboroPopup" parent="Widget.AppCompat.PopupMenu.Overflow">
+        <item name="android:popupBackground">@drawable/oboro_popup</item>
+        <item name="android:popupElevation">8dp</item>
     </style>
 
     <style name="FullCoverDialogTheme" parent="BottomSheetDialogTheme">

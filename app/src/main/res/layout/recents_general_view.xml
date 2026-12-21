@@ -3,6 +3,7 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:overScrollMode="never"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <LinearLayout
@@ -12,6 +13,7 @@
         android:layout_height="wrap_content"
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
+        android:paddingBottom="16dp"
         android:orientation="vertical"
         android:background="@android:color/transparent">
 
@@ -23,70 +25,31 @@
             android:entries="@array/show_recent_download"
             app:title="@string/show_download_button" />
 
-        <com.google.android.material.materialswitch.MaterialSwitch
-            android:id="@+id/show_remove_history"
-            android:layout_width="match_parent"
-            android:layout_marginTop="4dp"
-            android:layout_height="wrap_content"
-            android:text="@string/show_reset_history_button"
-            android:textColor="?attr/colorOnBackground"
-            app:layout_constraintBottom_toTopOf="@+id/show_read_in_all"
-            android:minHeight="52dp"
-            android:paddingHorizontal="14dp"
-            android:textSize="16sp"
-            android:background="@drawable/oboro_inset"
-            android:paddingVertical="6dp"/>
+        <LinearLayout style="@style/RecentsGroup">
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/show_remove_history"
+                style="@style/RecentsOption"
+                android:text="@string/show_reset_history_button" />
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/show_read_in_all"
+                style="@style/RecentsOption"
+                android:text="@string/show_read_chapters_all" />
+        </LinearLayout>
 
-        <com.google.android.material.materialswitch.MaterialSwitch
-            android:id="@+id/show_read_in_all"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="@string/show_read_chapters_all"
-            android:textColor="?attr/colorOnBackground"
-            android:minHeight="52dp"
-            android:paddingHorizontal="14dp"
-            android:textSize="16sp"
-            android:background="@drawable/oboro_inset"
-            android:paddingVertical="6dp"/>
+        <LinearLayout style="@style/RecentsGroup">
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/show_title_first"
+                style="@style/RecentsOption"
+                android:text="@string/show_title_first" />
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/uniform_covers"
+                style="@style/RecentsOption"
+                android:text="@string/uniform_covers" />
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/outline_on_covers"
+                style="@style/RecentsOption"
+                android:text="@string/show_outline_around_covers" />
+        </LinearLayout>
 
-        <com.google.android.material.materialswitch.MaterialSwitch
-            android:id="@+id/show_title_first"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/show_title_first"
-            android:textColor="?attr/colorOnBackground"
-            android:layout_marginTop="4dp"
-            android:minHeight="52dp"
-            android:paddingHorizontal="14dp"
-            android:textSize="16sp"
-            android:background="@drawable/oboro_inset"
-            android:paddingVertical="6dp"/>
-
-        <com.google.android.material.materialswitch.MaterialSwitch
-            android:id="@+id/uniform_covers"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/uniform_covers"
-            android:textColor="?android:attr/textColorPrimary"
-            android:layout_marginTop="4dp"
-            android:minHeight="52dp"
-            android:paddingHorizontal="14dp"
-            android:textSize="16sp"
-            android:background="@drawable/oboro_inset"
-            android:paddingVertical="6dp"/>
-
-        <com.google.android.material.materialswitch.MaterialSwitch
-            android:id="@+id/outline_on_covers"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/show_outline_around_covers"
-            android:textColor="?android:attr/textColorPrimary"
-            android:layout_marginTop="4dp"
-            android:minHeight="52dp"
-            android:paddingHorizontal="14dp"
-            android:textSize="16sp"
-            android:background="@drawable/oboro_inset"
-            android:paddingVertical="6dp"/>
     </LinearLayout>
 </eu.kanade.tachiyomi.ui.recents.options.RecentsGeneralView>

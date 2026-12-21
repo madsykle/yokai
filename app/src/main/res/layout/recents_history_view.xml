@@ -2,6 +2,7 @@
 <eu.kanade.tachiyomi.ui.recents.options.RecentsHistoryView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:overScrollMode="never"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <LinearLayout
         android:id="@+id/sort_layout"
@@ -10,6 +11,7 @@
         android:layout_height="wrap_content"
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
+        android:paddingBottom="16dp"
         android:orientation="vertical"
         android:background="@android:color/transparent">
 
@@ -21,18 +23,12 @@
             android:entries="@array/group_chapters_together"
             app:title="@string/group_chapters_together" />
 
-        <com.google.android.material.materialswitch.MaterialSwitch
-            android:id="@+id/collapse_grouped_chapters"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="@string/collapse_grouped_chapters"
-            android:textColor="?attr/colorOnBackground"
-            android:minHeight="52dp"
-            android:paddingHorizontal="14dp"
-            android:textSize="16sp"
-            android:background="@drawable/oboro_inset"
-            android:paddingVertical="6dp"/>
+        <LinearLayout style="@style/RecentsGroup">
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/collapse_grouped_chapters"
+                style="@style/RecentsOption"
+                android:text="@string/collapse_grouped_chapters" />
+        </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/clear_history"
@@ -40,6 +36,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textColor="?attr/colorError"
+            android:layout_marginTop="12dp"
+            app:backgroundTint="@android:color/transparent"
             android:minHeight="48dp"
             android:text="@string/clear_history" />
     </LinearLayout>

@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.ui.manga.chapter
 import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
 import android.content.res.ColorStateList
+import android.graphics.drawable.GradientDrawable
 import android.view.View
 import androidx.core.animation.doOnEnd
 import androidx.core.animation.doOnStart
@@ -28,8 +29,12 @@ class ChapterHolder(
 
     private val binding = ChaptersItemBinding.bind(view)
     private var localSource = false
+    private val shell = GradientDrawable().apply {
+        setColor(itemView.context.getResourceColor(R.attr.colorSurface))
+    }
 
     init {
+        binding.root.background = shell
         binding.downloadButton.downloadButton.setOnLongClickListener {
             adapter.delegate.startDownloadRange(flexibleAdapterPosition)
             true
@@ -37,6 +42,14 @@ class ChapterHolder(
     }
 
     fun bind(item: ChapterItem, manga: Manga) {
+        val position = flexibleAdapterPosition
+        val radius = itemView.resources.getDimension(R.dimen.oboro_panel_radius)
+        val top = if (position > 0 && adapter.getItem(position - 1) is ChapterItem) 0f else radius
+        val last = position + 1 >= adapter.itemCount || adapter.getItem(position + 1) !is ChapterItem
+        val bottom = if (last) radius else 0f
+        shell.cornerRadii = floatArrayOf(top, top, top, top, bottom, bottom, bottom, bottom)
+        binding.root.invalidateOutline()
+        binding.chapterDivider.isVisible = !last
         val chapter = item.chapter
         val isLocked = item.isLocked
         itemView.transitionName = "details chapter ${chapter.id ?: 0L} transition"
@@ -54,6 +67,12 @@ class ChapterHolder(
 
         val showPagesLeft = !chapter.read && chapter.last_page_read > 0 && !isLocked
 
+        val totalPages = chapter.pages_left + chapter.last_page_read
+        binding.readingProgress.isVisible = showPagesLeft && chapter.pages_left > 0
+        if (binding.readingProgress.isVisible) {
+            binding.readingProgress.max = totalPages
+            binding.readingProgress.progress = chapter.last_page_read
+        }
         if (showPagesLeft) {
             statuses.add(
                 itemView.context.getString(
@@ -83,7 +102,8 @@ class ChapterHolder(
             hideStatus = isLocked,
             isDetails = true,
         )
-        binding.chapterScanlator.text = statuses.joinToString(" • ")
+        binding.chapterScanlator.text = statuses.joinToString("  ·  ")
+        binding.chapterScanlator.isVisible = statuses.isNotEmpty()
 
         val status = when {
             adapter.isSelected(flexibleAdapterPosition) -> Download.State.CHECKED

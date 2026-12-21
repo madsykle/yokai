@@ -2,6 +2,10 @@ package eu.kanade.tachiyomi.ui.recents.options
 
 import android.view.View
 import android.view.View.inflate
+import android.view.ViewGroup
+import androidx.core.view.updateLayoutParams
+import eu.kanade.tachiyomi.util.system.dpToPx
+import com.google.android.material.tabs.TabLayout
 import androidx.annotation.IntRange
 import androidx.core.view.isVisible
 import dev.icerock.moko.resources.StringResource
@@ -21,6 +25,20 @@ class TabbedRecentsOptionsSheet(val controller: RecentsController, @IntRange(fro
 
     init {
         binding.menu.isVisible = false
+        binding.tabs.apply {
+            updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                marginStart = 16.dpToPx
+                marginEnd = 16.dpToPx
+                topMargin = 10.dpToPx
+            }
+            setBackgroundResource(R.drawable.recents_segment_track)
+            setSelectedTabIndicator(R.drawable.recents_segment)
+            setSelectedTabIndicatorColor(0xFF3A3A3C.toInt())
+            setSelectedTabIndicatorGravity(TabLayout.INDICATOR_GRAVITY_CENTER)
+            setTabIndicatorFullWidth(true)
+            setTabTextColors(0xFFB3B3BA.toInt(), 0xFFFFFFFF.toInt())
+        }
+        binding.pager.overScrollMode = View.OVER_SCROLL_NEVER
         generalView.controller = controller
         historyView.controller = controller
         updatesView.controller = controller

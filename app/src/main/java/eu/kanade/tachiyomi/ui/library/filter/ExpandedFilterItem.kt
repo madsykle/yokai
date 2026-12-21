@@ -47,11 +47,14 @@ class ExpandedFilterItem(val filter: LibraryFilter) : AbstractItem<FastAdapter.V
             binding.filterLinearLayout.addView(allTextView)
             allTextView.text = itemView.context.getString(MR.strings.all)
             for (i in 0..<item.filter.filters.size) {
-                val divider = MaterialDivider(itemView.context)
+                val divider = MaterialDivider(itemView.context).apply {
+                    dividerInsetStart = 16.dpToPx
+                    dividerColor = context.getColor(R.color.divider)
+                }
                 binding.filterLinearLayout.addView(divider)
                 divider.updateLayoutParams<ViewGroup.LayoutParams> {
                     width = ViewGroup.LayoutParams.MATCH_PARENT
-                    height = 1.dpToPx
+                    height = 1
                 }
                 val view =
                     ExpandedFilterItemTextViewBinding.inflate(LayoutInflater.from(itemView.context)).root

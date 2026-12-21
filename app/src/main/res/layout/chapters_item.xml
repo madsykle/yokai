@@ -3,7 +3,9 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/chapter_layout"
-    android:layout_width="fill_parent"
+    android:layout_width="match_parent"
+    android:layout_marginHorizontal="16dp"
+    android:clipToOutline="true"
     android:layout_height="wrap_content"
     android:background="?attr/background">
 
@@ -54,11 +56,11 @@
         android:id="@+id/front_view"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="72dp"
-        android:paddingTop="10dp"
-        android:paddingBottom="10dp"
+        android:minHeight="68dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
         app:layout_constraintBottom_toBottomOf="parent"
-        android:background="@drawable/list_item_selector"
+        android:background="@drawable/oboro_chapter_surface"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
@@ -71,6 +73,9 @@
             android:layout_marginStart="16dp"
             android:layout_marginEnd="8dp"
             android:textSize="16sp"
+            android:fontFamily="sans-serif-medium"
+            android:includeFontPadding="false"
+            app:layout_constraintVertical_chainStyle="packed"
             app:layout_constraintBottom_toTopOf="@id/chapter_scanlator"
             app:layout_constraintEnd_toStartOf="@id/download_button"
             app:layout_constraintStart_toStartOf="parent"
@@ -84,12 +89,29 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
             android:layout_marginTop="4dp"
+            android:textSize="13sp"
+            android:includeFontPadding="false"
             android:layout_marginEnd="8dp"
-            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintBottom_toTopOf="@id/reading_progress"
             app:layout_constraintEnd_toStartOf="@id/download_button"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/chapter_title"
             tools:text="3 days ago • On page 45 • Scanlator" />
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/reading_progress"
+            android:layout_width="0dp"
+            android:layout_height="3dp"
+            android:layout_marginTop="7dp"
+            android:visibility="gone"
+            app:indicatorColor="?attr/colorSecondary"
+            app:trackColor="?attr/colorPrimaryVariant"
+            app:trackCornerRadius="2dp"
+            app:trackThickness="3dp"
+            app:layout_constraintTop_toBottomOf="@id/chapter_scanlator"
+            app:layout_constraintStart_toStartOf="@id/chapter_title"
+            app:layout_constraintEnd_toEndOf="@id/chapter_title"
+            app:layout_constraintBottom_toBottomOf="parent" />
 
         <include
             layout="@layout/download_button"
@@ -101,4 +123,11 @@
             app:layout_constraintTop_toTopOf="parent" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
+    <View
+        android:id="@+id/chapter_divider"
+        android:layout_width="match_parent"
+        android:layout_height="0.5dp"
+        android:layout_marginStart="16dp"
+        android:layout_gravity="bottom"
+        android:background="@color/divider" />
 </FrameLayout>
